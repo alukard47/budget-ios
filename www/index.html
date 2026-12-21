@@ -68,6 +68,9 @@ textarea{font-size:13px;height:120px}
 .rg:after{content:"";position:absolute;inset:6px;border-radius:50%;background:#1b2027}
 body.hide .big,body.hide .two b,body.hide .tx .s,body.hide .t span:last-child,body.hide .nw{filter:blur(9px)}
 input[type=search]{-webkit-appearance:none}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-height:48px;text-align:left}input::-webkit-date-and-time-value{text-align:left}
+.sug{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sug::-webkit-scrollbar{display:none}.sug:empty{display:none}
+.sug button{flex:none;padding:7px 13px;border-radius:999px;background:var(--raise);color:#d6deeb;font-size:14px;white-space:nowrap;box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}.sug button:active{transform:scale(.95)}
 :root{--noise:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--raise:linear-gradient(180deg,#2d3441 0%,#1b2029 100%);--well:#0a0d12;--lit:linear-gradient(180deg,#ff7a68 0%,#e0222b 52%,#a40c18 100%)}
 body{background:radial-gradient(70% 38% at 0% 0%,rgba(253,0,2,.2),transparent 70%) fixed,radial-gradient(120% 55% at 50% -10%,#2a0b12 0,var(--bg) 60%) fixed,var(--bg)}
 .card,.pan{background:var(--noise),linear-gradient(160deg,#202632,#171b23);border:1px solid rgba(255,255,255,.05);border-top-color:rgba(255,255,255,.13);box-shadow:0 16px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
@@ -243,7 +246,7 @@ function stats(m){var i=0,e=0,by={};mtx(m).forEach(function(t){var v=teur(t);if(
 function worth(){var w=0;S.acc.forEach(function(a){w+=eur(bal(a),a.cur)});S.debts.forEach(function(d){w-=eur(d.rem,d.cur)});S.assets.forEach(function(x){w+=aval(x)});return w}
 function fmD(v){var c=S.disp||'EUR';return fm(c==='EUR'?v:Math.round(v*(S.rates[c]||1)),c)}
 function limitOf(c){return Math.max(0,c.l+((S.madj[M]||{})[c.n]||0))}
-function liq(){var l=0;S.acc.forEach(function(a){l+=eur(bal(a),a.cur)});return l}
+function liq(){var l=0;S.acc.forEach(function(a){if(a.k!=='lend')l+=eur(bal(a),a.cur)});return l}
 
 /* ---------- «можна витратити сьогодні» ---------- */
 function recLeft(){var now=iso(),cm=now.slice(0,7),t=0;S.rec.forEach(function(r){if(r.t!=='exp'||!(r.last<cm))return;var dt=cm+'-'+pad(Math.min(28,r.day||1));if(dt>now)t+=eur(r.a,accOf(r.acc).cur)});return t}
@@ -517,13 +520,13 @@ h=nav()+'<div class="hero"><div class="t"><small>'+head+'</small><div class="hs"
 (lim>0?gauge(sp,lim):'')+(s.i>0?'<div class="mut" data-a="go" data-v="plan" style="margin-top:10px;font-size:14px;cursor:pointer">Заощаджено '+Math.round((s.i-s.e)/s.i*100)+'% доходу</div>':'')+'</div>'+
 (pn?'<button class="card ban" data-a="review"><i class="dot"></i><div><b>Огляд: '+pn+' '+plural(pn,'операція','операції','операцій')+' чекають перевірки</b><span>Хвилина на тиждень, і категорії будуть точними</span></div></button>':'')+
 (CS==='newer'?'<div class="card note">'+esc(cloudLine())+'<button class="lnk" data-a="cload">Завантажити копію з хмари</button><button class="lnk" data-a="ckeep">Залишити дані цього пристрою</button></div>':'')+
-alerts(s)+insights(s)+(S.assets.length?'<h2>Інвестиції<button data-a="tab" data-v="pf">Портфель</button></h2><div class="card">'+pfMini()+'</div>':'')+(upcoming()?'<h2>Найближчі 30 днів<button data-a="go" data-v="plan">Усі</button></h2><div class="card">'+upcoming()+'</div>':'')+(chart()?'<h2>Останні 6 місяців<button data-a="go" data-v="tx||">Операції</button></h2><div class="card">'+chart()+'</div>':'')+'<h2>Рахунки<button data-a="go" data-v="more">Усі</button></h2><div class="card">'+S.acc.map(function(a){return '<div class="tx" data-a="acc" data-v="'+a.id+'" style="cursor:pointer">'+lgHtml(accLg(a))+'<div class="m"><div>'+esc(a.n)+'</div><div>'+a.cur+'</div></div><div class="s">'+fm(bal(a),a.cur)+'</div></div>'}).join('')+'</div>'+
+alerts(s)+insights(s)+(S.assets.length?'<h2>Інвестиції<button data-a="tab" data-v="pf">Портфель</button></h2><div class="card">'+pfMini()+'</div>':'')+(upcoming()?'<h2>Найближчі 30 днів<button data-a="go" data-v="plan">Усі</button></h2><div class="card">'+upcoming()+'</div>':'')+(chart()?'<h2>Останні 6 місяців<button data-a="go" data-v="tx||">Операції</button></h2><div class="card">'+chart()+'</div>':'')+'<h2>Рахунки<button data-a="go" data-v="more">Усі</button></h2><div class="card">'+accSorted().map(function(a){return '<div class="tx" data-a="acc" data-v="'+a.id+'" style="cursor:pointer">'+lgHtml(accLg(a))+'<div class="m"><div>'+esc(a.n)+'</div><div>'+esc(accSub(a))+'</div></div><div class="s">'+fm(bal(a),a.cur)+'</div></div>'}).join('')+'</div>'+
 (mtx().length?'<h2>Останні операції<button data-a="go" data-v="tx||">Усі</button></h2><div class="card">'+mtx().slice(0,5).map(row).join('')+'</div>':'')}
 else if(tab==='tx'){h=nav()+'<input id="q" type="search" placeholder="Пошук: назва, категорія, тег" value="'+esc(Q)+'" style="margin-bottom:10px"><div class="seg">'+[['','Усі'],['exp','Витрати'],['in','Доходи'],['tr','Перекази']].map(function(p){return '<button data-a="tf" data-v="'+p[0]+'" class="'+(TF===p[0]?'on':'')+'">'+p[1]+'</button>'}).join('')+'</div><div class="card" id="lst">'+txList()+'</div>'}
 else if(tab==='pf'){h=pfRender()}
 else if(tab==='plan'){h=nav()+donut(s.by)+'<h2>Бюджети по категоріях<button data-a="set">Ліміти</button></h2><div class="card">'+catRows(s.by)+'</div>'+shared()+(S.goals.length?'<h2>Цілі<button data-a="newgoal">Додати</button></h2><div class="card">'+goalRows()+'</div>':'')+
 (S.debts.length?'<h2>Борги<button data-a="newdebt">Додати</button></h2><div class="card">'+(S.debts.map(function(d,i){var c=d.cur||'EUR';return '<button class="it" data-a="debt" data-v="'+i+'"><div class="t"><span>'+esc(d.n)+'</span><span>залишок '+fm(d.rem,c)+'</span></div><div class="mut" style="font-size:13px;margin-top:4px">'+(d.rate?d.rate+'% річних':'без відсотків')+(d.pay?', платіж '+fm(d.pay,c):'')+(d.pay?', ще ≈'+Math.ceil(d.rem/d.pay)+' міс.':'')+'</div></button>'}).join('')||'')+'</div>':'')+(S.rec.length?'<h2>Регулярні платежі<button data-a="newrec">Додати</button></h2><div class="card">'+recRows()+'</div>':'')+addQ()+'<button class="btn s2" data-a="scen">Сценарії «що, якщо» і фінансова незалежність</button>'}
-else{h='<h2>Рахунки<button data-a="newacc">Додати</button></h2><div class="card">'+S.acc.map(function(a){return '<div class="tx" data-a="acc" data-v="'+a.id+'" style="cursor:pointer">'+lgHtml(accLg(a))+'<div class="m"><div>'+esc(a.n)+'</div><div>'+a.cur+'</div></div><div class="s">'+fm(bal(a),a.cur)+'</div></div>'}).join('')+'</div>'+
+else{h='<h2>Рахунки<button data-a="newacc">Додати</button></h2><div class="card">'+accSorted().map(function(a){return '<div class="tx" data-a="acc" data-v="'+a.id+'" style="cursor:pointer">'+lgHtml(accLg(a))+'<div class="m"><div>'+esc(a.n)+'</div><div>'+esc(accSub(a))+'</div></div><div class="s">'+fm(bal(a),a.cur)+'</div></div>'}).join('')+'</div>'+
 '<button class="btn s2" data-a="review">Огляд операцій'+(pending().length?' ('+pending().length+')':'')+'</button><button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">Face ID і нагадування</button><button class="btn s2" data-a="csvi">Імпорт виписки: monobank, інші банки (CSV)</button><button class="btn s2" data-a="set">Категорії, ліміти, режим бюджету, курси</button><button class="btn s2" data-a="mem">Учасники бюджету (для пари чи сімʼї)</button><button class="btn s2" data-a="rules">Правила категорій ('+Object.keys(S.rules).length+')</button><button class="btn s2" data-a="data">Резервна копія: файл, експорт, імпорт</button><button class="btn s2" data-a="pin">'+(S.pin?'Змінити або зняти PIN':'Встановити PIN-код')+'</button>'+
 '<div class="card note">'+esc(cloudLine())+(CS==='newer'?'<button class="lnk" data-a="cload">Завантажити копію з хмари</button><button class="lnk" data-a="ckeep">Залишити дані цього пристрою</button>':'')+'</div>'+
 '<p class="mut" style="font-size:13px">Підсумки перераховуються у вибрану валюту за курсами з налаштувань. Курс фіксується в момент операції, тому старі місяці не змінюються. Видалені записи архівуються. Тапни рахунок, щоб звірити баланс із банком.</p>'}
@@ -542,11 +545,11 @@ function memFields(t){if(S.mem.length<2)return '';t=t||{};return '<label for="wh
 function addSheet(){var tr=F==='tr';
 open('<h3>Новий запис</h3><div class="seg"><button data-a="f" data-v="exp" class="'+(F==='exp'?'on':'')+'">Витрата</button><button data-a="f" data-v="in" class="'+(F==='in'?'on':'')+'">Дохід</button><button data-a="f" data-v="tr" class="'+(tr?'on':'')+'">Переказ</button></div>'+
 (F==='exp'?rcptUi():'')+'<label for="a">Сума</label><input class="amt" id="a" inputmode="decimal" placeholder="0">'+
-'<label for="n">'+(F==='exp'?'Де або що (категорія підставиться сама)':'Нотатка')+'</label><input id="n" placeholder="Наприклад: Сільпо" autocomplete="off" list="nl">'+noteList()+''+
-'<label for="ac">'+(tr?'З рахунку':'Рахунок')+'</label><select id="ac">'+opts(S.acc)+'</select>'+
+'<label for="n">'+(F==='exp'?'Де або що (категорія підставиться сама)':'Нотатка')+'</label><input id="n" placeholder="Наприклад: Сільпо" autocomplete="off">'+sugBox('n')+
+'<label for="ac">'+(tr?'З рахунку':'Рахунок')+'</label><select id="ac">'+opts(S.acc)+'<option value="new">＋ Новий рахунок…</option></select>'+
 (tr?'<label for="to">На рахунок</label><select id="to">'+opts(S.acc,(S.acc[1]||{}).id)+'</select><label for="ta">Сума отримання (якщо інша валюта)</label><input id="ta" inputmode="decimal" placeholder="Залиш порожнім для авто-курсу">':'')+
 (F==='exp'?'<label for="c">Категорія</label><select id="c">'+S.cats.map(function(c){return '<option>'+esc(c.n)+'</option>'}).join('')+'</select>':'')+
-'<div id="sb">'+(F==='exp'&&S.cats[0]?subSel(0):'')+'</div>'+(F==='exp'?memFields():'')+'<label for="tg">Теги (через пробіл)</label><input id="tg" placeholder="наприклад: відпустка робота"><label for="d">Дата</label><input id="d" type="date" value="'+iso()+'"><button class="btn" id="ok" data-a="ok">Зберегти</button><button class="btn s2" data-a="x">Скасувати</button>')}
+'<div id="sb">'+(F==='exp'&&S.cats[0]?subSel(0):'')+'</div>'+(F==='exp'?memFields():'')+'<label for="tg">Теги (через пробіл)</label><input id="tg" placeholder="наприклад: відпустка робота" autocomplete="off">'+sugBox('tg')+'<label for="d">Дата</label><input id="d" type="date" value="'+iso()+'"><button class="btn" id="ok" data-a="ok">Зберегти</button><button class="btn s2" data-a="x">Скасувати</button>')}
 function simple(title,fields,act,extra){open('<h3>'+title+'</h3>'+fields+'<button class="btn" data-a="'+act+'"'+(extra?' data-v="'+extra+'"':'')+'>Зберегти</button><button class="btn s2" data-a="x">Скасувати</button>')}
 function fld(id,l,v,m){return '<label for="'+id+'">'+l+'</label><input id="'+id+'"'+(m?' inputmode="decimal"':'')+' value="'+esc(v==null?'':v)+'">'}
 function setSheet(){open('<h3>Налаштування бюджету</h3><label for="mode">Як рахувати «Можна витратити сьогодні»</label><select id="mode">'+MODES.map(function(m){return '<option value="'+m[0]+'"'+((S.mode||'limits')===m[0]?' selected':'')+'>'+m[1]+'</option>'}).join('')+'</select><div class="cs">Для нерегулярного доходу обирай «від доходу минулого місяця»: живеш на вже зароблене, і поганий місяць не застає зненацька.</div>'+
@@ -585,10 +588,10 @@ else if(a==='review'){reviewSheet()}
 else if(a==='rvok'){var rt=S.tx.filter(function(q){return String(q.id)===v})[0];if(rt){rt.rv=1;save()}var el=$('rv'+v);if(el)el.classList.add('done')}
 else if(a==='rvall'){pending().forEach(function(q){q.rv=1});save();reviewSheet('Готово. Наступний огляд — за тиждень.');render()}
 else if(a==='ai'){aiSort()}
-else if(a==='newacc'){bankSheet()}
-else if(a==='bpick'){var bk=BL[+v];accForm(bk)}
-else if(a==='bcust'){accForm({n:val('bs').trim(),cur:S.disp||'EUR'})}
-else if(a==='sacc'){var n=val('an').trim();if(!n)return;S.acc.push({id:uid(),n:n,cur:val('acu'),open:cents(val('ao')),lg:CURB&&CURB.lg||''});save();shut();render()}
+else if(a==='newacc'){RETADD=null;typeSheet()}
+else if(a==='bpick'){var bk=BL[+v];if(!ACCK)ACCK={k:'bank',lg:'b:bank'};accForm(bk)}
+else if(a==='bcust'){if(!ACCK)ACCK={k:'bank',lg:'b:bank'};accForm({n:val('bs').trim(),cur:S.disp||'EUR'})}
+else if(a==='sacc'){var n=val('an').trim();if(!n){$('an').focus();return}var na={id:uid(),n:n,cur:val('acu'),open:cents(val('ao')),lg:CURB&&CURB.lg||ACCK&&ACCK.lg||'',k:val('ak')||'bank'},rt=$('ar')?num(val('ar')):0;if(rt)na.rate=rt;S.acc.push(na);save();render();accBack(na)}
 else if(a==='newgoal'){simple('Нова ціль',fld('gn','Назва','')+fld('gt','Цільова сума','',1)+'<label for="gcu">Валюта</label>'+curSel('gcu')+'<label for="gd">Дедлайн</label><input id="gd" type="date">','sgoal')}
 else if(a==='sgoal'){var gt=cents(val('gt'));if(!val('gn').trim()||gt<=0)return;S.goals.push({id:uid(),n:val('gn').trim(),target:gt,saved:0,date:val('gd'),cur:val('gcu')});save();shut();render()}
 else if(a==='goal'){var g=S.goals[+v],gc=g.cur||'EUR';open('<h3>'+esc(g.n)+'</h3><div class="mut">Накопичено '+fm(g.saved,gc)+' з '+fm(g.target,gc)+'</div>'+fld('gc','Внести, '+gc,'',1)+'<button class="btn" data-a="gadd" data-v="'+v+'">Внести</button><button class="btn s2" data-a="gdel" data-v="'+v+'">Видалити ціль</button><button class="btn s2" data-a="x">Закрити</button>')}
@@ -620,7 +623,7 @@ else if(a==='q'){F=v;addSheet()}
 else if(a==='tf'){TF=v;render()}
 else if(a==='hide'){S.hide=!S.hide;save();render()}
 else if(a==='edit'){var et=S.tx.filter(function(q){return String(q.id)===v})[0];if(!et||et.t==='adj')return;
-open('<h3>Редагувати запис</h3>'+fld('ea','Сума, '+accOf(et.acc).cur,et.a/100,1)+(et.t==='exp'?'<label for="ec">Категорія</label><select id="ec">'+S.cats.map(function(c){return '<option'+(c.n===et.c?' selected':'')+'>'+esc(c.n)+'</option>'}).join('')+'</select>'+memFields(et):'')+fld('en','Нотатка',et.n||'')+fld('et','Теги',et.tags||'')+'<label for="ed">Дата</label><input id="ed" type="date" value="'+et.d+'"><button class="btn" data-a="esave" data-v="'+v+'">Зберегти</button><button class="btn s2" data-a="edup" data-v="'+v+'">Дублювати на сьогодні</button><button class="btn s2" data-a="x">Скасувати</button>')}
+open('<h3>Редагувати запис</h3>'+fld('ea','Сума, '+accOf(et.acc).cur,et.a/100,1)+(et.t==='exp'?'<label for="ec">Категорія</label><select id="ec">'+S.cats.map(function(c){return '<option'+(c.n===et.c?' selected':'')+'>'+esc(c.n)+'</option>'}).join('')+'</select>'+memFields(et):'')+fld('en','Нотатка',et.n||'')+sugBox('en')+fld('et','Теги',et.tags||'')+sugBox('et')+'<label for="ed">Дата</label><input id="ed" type="date" value="'+et.d+'"><button class="btn" data-a="esave" data-v="'+v+'">Зберегти</button><button class="btn s2" data-a="edup" data-v="'+v+'">Дублювати на сьогодні</button><button class="btn s2" data-a="x">Скасувати</button>')}
 else if(a==='esave'){var e2=S.tx.filter(function(q){return String(q.id)===v})[0],na=cents(val('ea'));if(!e2||na<=0)return;e2.a=na;
 if(e2.t==='tr'&&accOf(e2.acc).cur===accOf(e2.to).cur)e2.toa=na;e2.n=val('en').trim();
 if(val('ec')){if(val('ec')!==e2.c){e2.c=val('ec');e2.sub=''}learn(e2.n,e2.c)}if(e2.t==='exp'&&S.mem.length>1){e2.who=val('who');e2.sh=chk('shr')}
@@ -630,7 +633,7 @@ else if(a==='scen'){var s0=stats();open('<h3>Сценарії</h3><div class="mu
 else if(a==='pin'){open('<h3>PIN-код</h3><div class="mut" style="font-size:13px">Блокує відкриття застосунку на цьому пристрої.</div>'+fld('np','Новий PIN (4–8 цифр)','',1)+'<button class="btn" data-a="spin">Зберегти</button>'+(S.pin?'<button class="btn s2" data-a="rpin">Зняти PIN</button>':'')+'<button class="btn s2" data-a="x">Скасувати</button>')}
 else if(a==='spin'){var np=val('np').trim();if(!/^[0-9]{4,8}$/.test(np)){$('np').focus();return}sha(np).then(function(h){S.pin=h;save();shut();render()})}
 else if(a==='rpin'){delete S.pin;save();shut();render()}
-else if(a==='acc'){var ac=S.acc.filter(function(q){return String(q.id)===v})[0];if(!ac)return;open('<h3>'+esc(ac.n)+'</h3><div class="mut">Баланс у застосунку: '+fm(bal(ac),ac.cur)+'</div>'+fld('rb','Реальний баланс у банку, '+ac.cur,'',1)+'<button class="btn" data-a="recon" data-v="'+v+'">Звірити</button><button class="btn s2" data-a="x">Скасувати</button>')}
+else if(a==='acc'){var ac=S.acc.filter(function(q){return String(q.id)===v})[0];if(!ac)return;open('<h3>'+esc(ac.n)+'</h3><div class="mut">Баланс у застосунку: '+fm(bal(ac),ac.cur)+'</div>'+fld('rb','Реальний баланс у банку, '+ac.cur,'',1)+'<button class="btn" data-a="recon" data-v="'+v+'">Звірити</button><label for="ak2">Тип рахунку</label>'+accTypeSel('ak2',ac.k).replace('<select ','<select data-id="'+v+'" ')+'<button class="btn s2" data-a="x">Закрити</button>')}
 else if(a==='recon'){var ac2=S.acc.filter(function(q){return String(q.id)===v})[0],rv=val('rb');if(!ac2||!rv.trim())return;var df=cents(rv)-bal(ac2);if(df!==0){S.tx.push({id:uid(),d:iso(),t:'adj',a:df,acc:ac2.id,c:'Коригування',n:'Звірка рахунку',r:snap(ac2.cur)});save()}shut();render()}
 else if(a==='csvi'){open('<h3>Імпорт виписки</h3><div class="mut" style="font-size:14px"><b style="color:var(--ink)">monobank:</b> у застосунку відкрий картку → Виписка → обери період → формат CSV, і завантаж файл сюди. Категорії розкладуться за назвою магазину та MCC-кодом.<br><br>Інші банки: CSV з колонками «дата» і «сума» (мінус = витрата), бажано «опис». Дублі пропускаються.</div><label for="cva">Рахунок</label><select id="cva">'+opts(S.acc)+'</select><label for="cf">Файл</label><input id="cf" type="file" accept=".csv,text/csv,text/plain"><label for="cv">Або встав текст CSV</label><textarea id="cv"></textarea><div class="cs" id="cvr"></div><button class="btn" data-a="csvgo">Імпортувати</button><button class="btn s2" data-a="x">Закрити</button>')}
 else if(a==='csvgo'){$('cvr').textContent=importCsv(val('cv'),+val('cva'));render()}
@@ -809,6 +812,70 @@ Promise.all([rcptImage(file),Promise.race([rcptWorker(),new Promise(function(ok,
 .then(function(res){RCPT.busy=0;rcptApply(parseReceipt(res&&res.data&&res.data.text))})
 .catch(function(e){RCPT.busy=0;rcptMsg(e&&e.message==='lib'?'Немає інтернету для першого завантаження розпізнавання. Спробуй, коли буде звʼязок.':'Не вдалося прочитати фото. Спробуй ще раз.')})}
 document.addEventListener('change',function(e){if(e.target.id==='rcf'&&e.target.files&&e.target.files[0]){rcptScan(e.target.files[0]);e.target.value=''}});
+
+/* ---------- типи рахунків і підказки з памʼяттю ---------- */
+GL.cash='M3 7h18v10H3zM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6.5 10v4M17.5 10v4';
+GL.safe='M4 4h16v15H4zM6.5 19v2M17.5 19v2M9 11.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 8.5v1M17 9v5';
+GL.pig='M4 12a7 6 0 0 1 12.5-3.5H19v3.5l-1.6 1-.9 4H14v-2H9v2H6.6l-.8-2.6L4 13.5zM15 8.5V6.5l-2 1M14.5 11h.01';
+GL.card='M3 6h18v12H3zM3 10h18M7 14.5h4';
+GL.hand='M3 13h3l5 3.5 8-4.5a1.6 1.6 0 0 0-2.2-2.3L13 11.5M6 13l3.5-3h4.2a1.3 1.3 0 0 1 0 2.6H11M3 11v8';
+var ACCT=[{k:'bank',n:'Банк, картка',g:'bank',d:'Рахунок у банку'},{k:'cash',n:'Готівка',g:'cash',d:'Гаманець, сейф удома'},{k:'dep',n:'Депозит',g:'safe',d:'Вклад під відсотки'},
+{k:'save',n:'Заощадження',g:'pig',d:'Скарбничка, банка, ціль'},{k:'credit',n:'Кредитна картка',g:'card',d:'Борг банку з мінусом'},{k:'lend',n:'Мені винні',g:'hand',d:'Позичив комусь, чекаю назад'},{k:'other',n:'Інше',g:'case',d:'Електронний гаманець, PayPal…'}];
+var ACCNAMES={cash:['Готівка','Гаманець','Готівка EUR','Готівка UAH','Готівка USD','Сейф'],dep:['Депозит','Вклад','Термінований депозит'],save:['Заощадження','Скарбничка','Подушка безпеки','На відпустку','На авто'],
+credit:['Кредитна картка','Кредитка'],lend:['Мені винні'],other:['PayPal','Wise','Revolut','Payoneer','Електронний гаманець']};
+function acctOf(k){return ACCT.filter(function(x){return x.k===k})[0]||ACCT[0]}
+function accTypeSel(id,k){return '<select id="'+id+'">'+ACCT.map(function(x){return '<option value="'+x.k+'"'+(x.k===(k||'bank')?' selected':'')+'>'+x.n+'</option>'}).join('')+'</select>'}
+function accSorted(){var o=ACCT.map(function(x){return x.k});return S.acc.slice().sort(function(a,b){return o.indexOf(a.k||'bank')-o.indexOf(b.k||'bank')})}
+function accSub(a){var t=acctOf(a.k);return (a.k&&a.k!=='bank'&&t.n!==a.n?t.n+' · ':'')+a.cur+(a.rate?' · '+String(a.rate).replace('.',',')+'% річних':'')}
+var ACCK=null,RETADD=null;
+function typeSheet(){ACCK=null;CURB=null;open('<h3>Новий рахунок</h3><div class="card">'+ACCT.map(function(x){return '<button class="tx" data-a="atype" data-v="'+x.k+'">'+lgHtml('b:'+x.g)+'<div class="m"><div>'+x.n+'</div><div>'+x.d+'</div></div></button>'}).join('')+'</div><button class="btn s2" data-a="accx">Скасувати</button>')}
+function bankSheet(){CURB=null;open('<h3>Банк</h3><input id="bs" type="search" placeholder="Пошук банку" autocomplete="off"><div class="card" id="bl" style="margin-top:10px">'+bankList('')+'</div><button class="btn s2" data-a="accx">Скасувати</button>')}
+function accForm(b){CURB=b&&b.lg?b:null;var k=(ACCK&&ACCK.k)||'bank';
+open('<h3>Новий рахунок</h3>'+(CURB?'<div class="pv">'+lgHtml(CURB.lg,'xl')+'<div><b>'+esc(b.n)+'</b></div></div>':'')+
+'<label for="ak">Тип</label>'+accTypeSel('ak',k)+
+'<label for="an">'+(k==='lend'?'Хто винен':'Назва')+'</label><input id="an" autocomplete="off" value="'+esc(b&&b.n||'')+'">'+sugBox('an')+
+'<label for="acu">Валюта</label>'+curSel('acu',b&&b.cur)+
+fld('ao',k==='lend'?'Скільки винні':k==='credit'?'Поточний борг (з мінусом, напр. -250)':'Початковий баланс','0',1)+
+'<div id="arw"'+(k==='dep'||k==='save'?'':' style="display:none"')+'>'+fld('ar','Ставка, % річних (необовʼязково)','',1)+'</div>'+
+'<button class="btn" data-a="sacc">Зберегти</button><button class="btn s2" data-a="accx">Скасувати</button>');sugInit()}
+function accBack(na){var R=RETADD;RETADD=null;if(!R){shut();return}F=R.F;addSheet();
+['a','n','tg','d'].forEach(function(k){if($(k)&&R[k]!=null)$(k).value=R[k]});
+if($('c')&&R.c>-1){$('c').selectedIndex=R.c;$('sb').innerHTML=subSel(R.c)}if($('ac')&&na)$('ac').value=String(na.id);sugInit()}
+
+/* Підказки: спочатку твоє (частіше вище), потім готовий список; фільтр під час набору */
+var INC_SUG=['Зарплата','Аванс','Премія','Фріланс','Підробіток','Кешбек','Відсотки по депозиту','Дивіденди','Продаж речей','Подарунок','Повернення боргу','Оренда','Соцвиплата','Повернення податку','Пенсія','Стипендія','Відшкодування'];
+var TR_SUG=['Поповнення депозиту','Зняття готівки','На заощадження','Погашення кредитки','Обмін валюти','Поповнення картки','Позичив','Повернули борг','Між своїми картками'];
+function rankSug(mem,pre,q){q=(q||'').trim().toLowerCase();var seen={},o=[];
+function add(s){var l=s.toLowerCase();if(seen[l]||l===q)return;seen[l]=1;o.push(s)}mem.forEach(add);pre.forEach(add);
+if(!q)return o;var st=[],inc=[];o.forEach(function(s){var l=s.toLowerCase();if(l.indexOf(q)===0)st.push(s);else if(l.indexOf(q)>-1)inc.push(s)});return st.concat(inc)}
+function memOf(fn){var c={},last={},nm={};live().forEach(function(t,i){fn(t).forEach(function(s){s=String(s||'').trim();if(!s)return;var l=s.toLowerCase();c[l]=(c[l]||0)+1;last[l]=i;nm[l]=s})});
+return Object.keys(c).sort(function(a,b){return c[b]-c[a]||last[b]-last[a]}).map(function(l){return nm[l]})}
+function kwNames(){return Object.keys(KW).filter(function(k){return k.length>2}).map(function(k){return k.length<=4?k.toUpperCase():k.charAt(0).toUpperCase()+k.slice(1)})}
+var SUGF={
+n:function(q){var ty=F==='tr'?'tr':F==='in'?'in':'exp';return rankSug(memOf(function(t){return t.t===ty?[t.n]:[]}),ty==='in'?INC_SUG:ty==='tr'?TR_SUG:kwNames(),q)},
+tg:function(q){var w=q.split(/\s+/),last=w.pop()||'';var used={};w.forEach(function(x){used[x.toLowerCase()]=1});
+return rankSug(memOf(function(t){return String(t.tags||'').split(/[ ,]+/)}),['робота','відпустка','подарунок','дім','діти','авто','здоровʼя','чек'],last).filter(function(s){return !used[s.toLowerCase()]})},
+et:function(q){return SUGF.tg(q)},
+en:function(q){return rankSug(memOf(function(t){return [t.n]}),[],q)},
+an:function(q){var k=$('ak')?$('ak').value:'bank';return rankSug([],k==='bank'||k==='credit'||k==='dep'?(window.BANKS||[]).map(function(b){return b.n}).concat(ACCNAMES[k]||[]):(ACCNAMES[k]||[]),q)}};
+function sugBox(id){return '<div class="sug" id="sg-'+id+'"></div>'}
+function sugFill(id){var b=$('sg-'+id),inp=$(id);if(!b||!inp||!SUGF[id])return;var L=SUGF[id](inp.value).slice(0,14);
+b.innerHTML=L.map(function(s){return '<button type="button" data-a="sug" data-f="'+id+'" data-v="'+esc(s)+'">'+esc(s)+'</button>'}).join('');b.style.display=L.length?'':'none';b.scrollLeft=0}
+function sugInit(){Object.keys(SUGF).forEach(function(id){if($('sg-'+id))sugFill(id)})}
+var _open=open;open=function(h){_open(h);sugInit()};
+var _addSheet=addSheet;addSheet=function(){_addSheet.apply(this,arguments);var n=$('n');if(n)n.placeholder=F==='in'?'Наприклад: Зарплата':F==='tr'?'Наприклад: Поповнення депозиту':'Наприклад: Сільпо';sugInit()};
+
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+if(a==='sug'){var id=b.dataset.f,inp=$(id);if(!inp)return;
+ if(id==='tg'||id==='et'){var w=inp.value.split(/\s+/);w.pop();w.push(v);inp.value=w.filter(Boolean).join(' ')+' '}else inp.value=v;
+ inp.dispatchEvent(new Event('input',{bubbles:true}));if(id!=='tg'&&id!=='et')$('sg-'+id).style.display='none'}
+else if(a==='atype'){var t=acctOf(v);ACCK={k:v,lg:'b:'+t.g};if(v==='bank')bankSheet();else accForm({n:'',cur:S.disp||'EUR'})}
+else if(a==='accx'){if(RETADD)accBack(null);else shut()}});
+document.addEventListener('input',function(e){var t=e.target;if(SUGF[t.id])sugFill(t.id)});
+document.addEventListener('change',function(e){var t=e.target;
+if(t.id==='ac'&&t.value==='new'&&$('a')){RETADD={F:F,a:val('a'),n:val('n'),tg:val('tg'),d:val('d'),c:$('c')?$('c').selectedIndex:-1};typeSheet()}
+else if(t.id==='ak'){var k=t.value;if($('arw'))$('arw').style.display=k==='dep'||k==='save'?'':'none';if(!CURB&&ACCK&&ACCK.k!=='bank')ACCK.lg='b:'+acctOf(k).g;sugFill('an')}
+else if(t.id==='ak2'){var ac=S.acc.filter(function(q){return String(q.id)===t.dataset.id})[0];if(ac){ac.k=t.value;if(!ac.lg||ac.lg.indexOf('b:')===0)ac.lg='b:'+acctOf(t.value).g;save();render()}}});
 
 runRec();
 var HOT=window.claude&&window.claude.hot;
