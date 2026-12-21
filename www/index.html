@@ -470,6 +470,35 @@ background:var(--raise);border:1px solid rgba(255,255,255,.06);box-shadow:0 2px 
 .nw.nr{align-items:baseline}
 .nw.nr b{margin-left:auto}
 .hero .nw.nr small{margin-left:8px;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}
+
+/* --- Вибір кількох операцій --- */
+.selbar{display:flex;align-items:center;gap:8px;margin:10px 2px 2px;font-size:13px;color:var(--mute)}
+.selbar span{flex:1}
+.selbar button{padding:7px 14px;border-radius:14px;font-size:13px;font-weight:600;color:#d9dfe9;background:var(--raise);border:1px solid rgba(255,255,255,.06);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.selbar button[data-a="selm"]{margin-left:auto}
+.tx.sel{padding-left:52px;position:relative}
+.tx.sel::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#07090d;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 0 0 1.5px #3a4250}
+.tx.sel.on::before{background:radial-gradient(circle at 35% 30%,#ff6a60,#fd0002 60%,#b30715);box-shadow:0 0 10px rgba(253,0,2,.55),0 0 0 1.5px rgba(0,0,0,.6)}
+.tx.sel.on::after{content:"";position:absolute;left:23.5px;top:50%;width:6px;height:11px;margin-top:-8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tx.sel .x{visibility:hidden}
+.tx.sel.on{background:rgba(253,0,2,.05)}
+#selact{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:5;max-width:460px;margin:0 auto;animation:fi .3s cubic-bezier(.2,.8,.2,1) both}
+#selact .btn{margin:0;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 22px rgba(253,0,2,.35)}
+#seltoast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:5;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px 12px 18px;border-radius:18px;
+background:linear-gradient(180deg,#2a313d,#1c212a);box-shadow:0 12px 30px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);font-size:14px;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .35s var(--spring),opacity .25s}
+#seltoast.on{transform:none;opacity:1;pointer-events:auto}
+#seltoast span{flex:1}
+#seltoast button{color:var(--acc2);font-weight:600;font-size:14px;padding:6px 8px}
+
+/* --- Головна: «Усе моє» велика сума, «Можна витратити сьогодні» рядком --- */
+button.big.bw{display:block;width:auto;text-align:left;padding:0;margin-top:6px;cursor:pointer}
+button.big.bw:active{transform:scale(.98)}
+.nw.nr.td{margin-top:14px}
+.nw.nr.td+.nw.nr,.nw.nr.td+.nsub+.nw.nr{margin-top:0;border-top:0;box-shadow:none;padding-top:8px!important}
+.nw.nr.td b{font-size:17px}
+.nw.nr span{display:inline-flex;align-items:center;gap:2px}
+.nw.nr b.out{color:var(--out)}.nw.nr b.in{color:var(--in)}
+.nsub{font-size:13px;margin-top:4px}
 </style></head>
 <body>
 <main id="m"></main>
@@ -801,13 +830,15 @@ function curSel(id,sel){return '<select id="'+id+'">'+CUR.map(function(c){return
 function render(){var s=stats(),h='',w=worth(),now=iso();
 if(tab==='home'){
 var lim=0,sp=0;S.cats.forEach(function(c){var L=limitOf(c);if(L>0){lim+=L;sp+=s.by[c.n]||0}});
-var head,big,subl,cur=M===now.slice(0,7),rest='';
-if(cur){var sf=safe(s);if(sf.p.v>0){head='Можна витратити сьогодні'+hq('today');big='<div class="big" data-cu="'+Math.max(0,sf.today)+'">'+fmD(Math.max(0,sf.today))+'</div>';
-subl=sf.today<0?'Сьогодні вже більше норми на '+fmD(-sf.today)+'.':'';rest='<div class="nw nr"><span>На решту місяця</span><b data-cu="'+sf.rest+'">'+fmD(sf.rest)+'</b><small>'+sf.left+' дн.</small></div>'}
-else{head='Можна витратити сьогодні'+hq('today');big='<div class="big">—</div>';subl='Додай дохід або ліміти категорій — і тут буде сума на день.'}}
-else{head='Залишок місяця'+hq('result');big='<div class="big'+(s.i-s.e<0?' neg':'')+'" data-cu="'+(s.i-s.e)+'">'+fmD(s.i-s.e)+'</div>';subl=s.i-s.e>0?'Заробив більше, ніж витратив':s.i-s.e<0?'Витратив більше, ніж заробив':'Доходи і витрати рівні'}
+var cur=M===now.slice(0,7),subl='',rows='';
+var head='Усе моє'+hq('worth'),wl=fmD(w).length,big='<button class="big bw'+(w<0?' neg':'')+'" style="font-size:'+(wl<=10?50:wl<=12?44:wl<=14?38:32)+'px" data-a="go" data-v="pf" data-cu="'+w+'">'+fmD(w)+'</button>';
+if(cur){var sf=safe(s);if(sf.p.v>0){rows='<div class="nw nr td"><span>Можна витратити сьогодні'+hq('today')+'</span><b class="'+(sf.today<0?'out':'')+'" data-cu="'+Math.max(0,sf.today)+'">'+fmD(Math.max(0,sf.today))+'</b></div>'+
+(sf.today<0?'<div class="sub nsub">Сьогодні вже більше норми на '+fmD(-sf.today)+'.</div>':'')+
+'<div class="nw nr"><span>На решту місяця</span><b data-cu="'+sf.rest+'">'+fmD(sf.rest)+'</b><small>'+sf.left+' дн.</small></div>'}
+else rows='<div class="nw nr td"><span>Можна витратити сьогодні'+hq('today')+'</span><b>—</b></div><div class="sub nsub">Додай дохід або ліміти категорій — і тут буде сума на день.</div>'}
+else rows='<div class="nw nr td"><span>Залишок місяця'+hq('result')+'</span><b class="'+(s.i-s.e<0?'out':s.i-s.e>0?'in':'')+'" data-cu="'+(s.i-s.e)+'">'+fmD(s.i-s.e)+'</b></div><div class="sub nsub">'+(s.i-s.e>0?'Заробив більше, ніж витратив':s.i-s.e<0?'Витратив більше, ніж заробив':'Доходи і витрати рівні')+'</div>';
 var pn=pending().length;
-h=nav()+'<div class="hero"><div class="t"><small>'+head+'</small><div class="hs"><button class="sw'+(S.hide?' on':'')+'" data-a="hide" role="switch" aria-checked="'+(S.hide?'true':'false')+'" aria-label="Приховати суми"><i></i></button>'+curSel('dc',S.disp).replace('<select','<select aria-label="Валюта показу"')+'</div></div>'+big+'<button class="nw top" data-a="go" data-v="pf"><span>Усе моє'+hq('worth')+' ›</span><b data-cu="'+w+'">'+fmD(w)+'</b></button>'+(subl?'<div class="sub">'+subl+'</div>':'')+'<div class="two"><button class="tl" data-a="go" data-v="tx|in|"><small>Доходи ›</small><b class="in" data-cu="'+s.i+'">'+fmD(s.i)+'</b></button><button class="tl" data-a="go" data-v="tx|exp|"><small>Витрати ›</small><b class="out" data-cu="'+s.e+'">'+fmD(s.e)+'</b></button></div>'+rest+'<div class="two q"><button data-a="q" data-v="in"><span>↙</span>Дохід</button><button data-a="q" data-v="exp"><span>↗</span>Витрата</button><button data-a="q" data-v="tr"><span>⇄</span>Переказ</button></div>'+
+h=nav()+'<div class="hero"><div class="t"><small>'+head+'</small><div class="hs"><button class="sw'+(S.hide?' on':'')+'" data-a="hide" role="switch" aria-checked="'+(S.hide?'true':'false')+'" aria-label="Приховати суми"><i></i></button>'+curSel('dc',S.disp).replace('<select','<select aria-label="Валюта показу"')+'</div></div>'+big+'<div class="two"><button class="tl" data-a="go" data-v="tx|in|"><small>Доходи ›</small><b class="in" data-cu="'+s.i+'">'+fmD(s.i)+'</b></button><button class="tl" data-a="go" data-v="tx|exp|"><small>Витрати ›</small><b class="out" data-cu="'+s.e+'">'+fmD(s.e)+'</b></button></div>'+rows+'<div class="two q"><button data-a="q" data-v="in"><span>↙</span>Дохід</button><button data-a="q" data-v="exp"><span>↗</span>Витрата</button><button data-a="q" data-v="tr"><span>⇄</span>Переказ</button></div>'+
 (lim>0?gauge(sp,lim):'')+(s.i>0?'<div class="mut" data-a="go" data-v="plan" style="margin-top:10px;font-size:14px;cursor:pointer">'+(s.i>=s.e?'Відкладено '+Math.round((s.i-s.e)/s.i*100)+'% доходу':'Витрачено на '+Math.round((s.e-s.i)/s.i*100)+'% більше, ніж дохід')+hq('saved')+'</div>':'')+'</div>'+
 (pn?'<button class="card ban" data-a="review"><i class="dot"></i><div><b>Огляд: '+pn+' '+plural(pn,'операція','операції','операцій')+' чекають перевірки</b><span>Хвилина на тиждень, і категорії будуть точними</span></div></button>':'')+
 (CS==='newer'?'<div class="card note">'+esc(cloudLine())+'<button class="lnk" data-a="cload">Завантажити копію з хмари</button><button class="lnk" data-a="ckeep">Залишити дані цього пристрою</button></div>':'')+
@@ -1176,7 +1207,7 @@ var SUBPRE={'Машина':['Паливо','Страховка','Амортиз�
 'Розваги':['Кіно','Підписки','Ігри','Концерти','Подорожі','Хобі'],'Здоровʼя':['Аптека','Лікар','Стоматолог','Спорт','Аналізи','Страховка'],
 'Одяг':['Одяг','Взуття','Аксесуари'],'Діти':['Садок і школа','Гуртки','Іграшки','Одяг'],'Звʼязок':['Мобільний','Інтернет'],'Інше':['Подарунки','Благодійність','Комісії']};
 var SUBKW=[[/aral|shell|esso|\bjet\b|totalenergies|tankstelle|okko|окко|\bwog\b|\bupg\b|socar|orlen|\bomv\b|\bmol\b|agip|заправ|бензин|дизель|\bпальне|паливо/i,'Паливо'],
-[/kfz.?steuer|податок на авто|транспортний податок|\bналог/i,'Податок'],[/kfz.?versicherung|huk|осаго|автоцивілка|каско|страхування авто/i,'Страховка'],
+[/kfz.?steuer|податок на авто|транспортний податок|\bналог/i,'Податок'],[/kfz.?versicherung|\bhuk\b|осаго|автоцивілка|каско|страхування авто/i,'Страховка'],
 [/werkstatt|шиномонтаж|\bсто\b|\btüv\b|dekra|\batu\b|автосервіс|ремонт авто|техогляд|inspektion|ölwechsel|заміна масла/i,'Ремонт і ТО'],
 [/reifen|шини|резина/i,'Шини'],[/parkhaus|parken|parkplatz|парковк|паркінг/i,'Паркування'],[/waschanlage|car ?wash|автомийк|мийка/i,'Мийка'],
 [/bußgeld|bussgeld|штраф/i,'Штрафи'],[/амортизац/i,'Амортизація']];
@@ -1261,19 +1292,20 @@ if(/conversion|exchange|обмін валют/.test(ty)||/^(converted|обмін
 if(mp.sh>-1&&/^(s|soll|d|dr|debit)$/i.test(String(r[mp.sh]||'').trim()))v=-Math.abs(v);else if(v>0&&/^(debit|dr|списання|витрата|outgoing)$/.test(ty))v=-v;
 var name=impName(mp.m>-1&&r[mp.m]?r[mp.m]:'')||impName((v>0&&mp.pr>-1&&r[mp.pr])?r[mp.pr]:mp.cp>-1?r[mp.cp]:'')||impName(ds)||(mp.ds>-1?ds:'');
 if(ds&&name!==ds&&mp.m<0&&mp.cp>-1&&r[mp.cp]&&!/^(карткова|card transaction|надіслано|отримано|sent money|received money)/i.test(ds))name+=' · '+ds;
-var cpC=mp.cp>-1?r[mp.cp]:'',prC=mp.pr>-1?r[mp.pr]:'';
-return {bl:mp.bl>-1?parseNum(r[mp.bl]):NaN,cpn:v>0?(prC||cpC):(cpC&&cpC!==prC?cpC:prC||cpC),raw:ds,d:d,v:v,n:name.slice(0,120),id:mp.id>-1?r[mp.id]:'',mcc:mp.mcc>-1?+(r[mp.mcc]||0)||0:0,cur:mp.cur>-1?String(r[mp.cur]||'').toUpperCase():''}}
+var cpC=mp.cp>-1?r[mp.cp]:'',prC=mp.pr>-1?r[mp.pr]:'',xid=mp.id>-1?String(r[mp.id]||''):'',fee=/^fee-/i.test(xid)||/^(wise charges for|комісія за|charges? for|fee for)\b/i.test(String(ds).trim());if(fee&&!/^Комісія/.test(name))name='Комісія · '+name;ds=String(ds).replace(/\((fee|комісія|комісії)[^)]*\)/gi,'').trim();
+return {fee:fee,bl:mp.bl>-1?parseNum(r[mp.bl]):NaN,cpn:v>0?(prC||cpC):(cpC&&cpC!==prC?cpC:prC||cpC),raw:ds,d:d,v:v,n:name.slice(0,120),id:mp.id>-1?r[mp.id]:'',mcc:mp.mcc>-1?+(r[mp.mcc]||0)||0:0,cur:mp.cur>-1?String(r[mp.cur]||'').toUpperCase():''}}
 function impAll(R,mp){var L=[],k={bad:0,st:0,fx:0};R.slice(mp.h+1).forEach(function(r){var x=impRow(r,mp);if(x.skip)k[x.skip]++;else L.push(x)});return {L:L,k:k}}
 function importRows(R,mp,accId){var res=impAll(R,mp),add=0,dup=0,fix1=0,ac=accOf(accId),before=live();
 if(mp.hold>-1){S.self=S.self||[];R.slice(mp.h+1).forEach(function(r){var h=String(r[mp.hold]||'').trim();if(h&&!S.self.some(function(x){return fzKey(x)===fzKey(h)}))S.self.push(h)})}
 res.L.forEach(function(x){var a=Math.round(Math.abs(x.v)*100),t=x.v<0?'exp':'in';
 var self=x.cpn&&window.isSelf&&isSelf(x.cpn);
-var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&(o.t===t||o.t==='tr')&&(o.n||'').replace(/^Переказ собі · /,'')===x.n))})[0];if(old){if(self&&old.t==='exp'&&!old.rv&&!old.man){old.t='tr';old.c='Переказ';old.n='Переказ собі · '+old.n}
+var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&(o.t===t||o.t==='tr')&&(o.n||'').replace(/^Переказ собі · /,'')===x.n))})[0];if(old){if(old.t==='exp'&&!old.rv&&!old.man&&old.sub==='Комісії'&&!x.fee){delete old.sub;var gc=guess(x.n,x.mcc)||other();if(gc!==old.c)old.c=gc;var gs=subGuess(x.n);if(gs&&gs.c===old.c)old.sub=gs.s;fix1++}
+if(self&&old.t==='exp'&&!old.rv&&!old.man){old.t='tr';old.c='Переказ';old.n='Переказ собі · '+old.n}
 else if(x.v>0&&((old.t==='tr'&&!old.to)||(old.t==='adj'&&self&&!old.rv&&!old.man))){var nt=self&&!selfInc()?'adj':'in';if(old.t!==nt||nt==='in'){if(nt==='adj'){old.t='adj';old.c='Переказ'}else{old.t='in';old.c='Дохід';old.n=self?'Поповнення · '+x.n:x.n}fix1++}}dup++;return}
 if(self&&x.v>0&&selfInc()){S.tx.push({id:uid()+(RK++),d:x.d,t:'in',a:a,acc:accId,c:'Дохід',n:'Поповнення · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 if(self){S.tx.push({id:uid()+(RK++),d:x.d,t:x.v>0?'adj':'tr',a:a,acc:accId,c:'Переказ',n:'Переказ собі · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
-var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
-if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
+var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':x.fee?other():(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
+if(x.fee&&t==='exp')r.sub='Комісії';else if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
 var anc=impAnchor(res.L,ac);if(typeof recat==='function')recat();save();IMPLAST={add:add,dup:dup,fx:res.k.fx,st:res.k.st,bad:res.k.bad,fix:fix1,anc:anc?ac.id:0};return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+(fix1?', виправлено раніше імпортованих: '+fix1:'')+(anc?'. Залишок рахунку звірено з випискою: '+fm(bal(ac),ac.cur):'')+'. Нові операції чекають в «Огляді операцій».'}
 // Якщо у виписці є колонка залишку — підганяємо початковий залишок рахунку, щоб баланс збігся з банком
 function impAnchor(L,ac){var B=L.filter(function(x){return isFinite(x.bl)&&(!x.cur||x.cur===ac.cur)});if(!B.length)return 0;var asc=B[0].d<=B[B.length-1].d,last=B[0];
@@ -1287,6 +1319,10 @@ open('<div class="impok"><div class="okc"><svg viewBox="0 0 24 24" aria-hidden="
 (pn&&T.add?'<button class="btn" data-a="review">Перевірити нові операції ('+pn+')</button><button class="btn s2" data-a="x">Готово</button>':'<button class="btn" data-a="x">Готово</button>'))}
 // Поповнення з власного рахунку: якщо того рахунку в програмі немає (рахунок один) — для бюджету це дохід
 function selfInc(){return S.acc.filter(function(a){return a.k!=='lend'}).length<2}
+// Ремонт: «(fee: …)» в описі картки помилково робило покупку «Комісією»
+(function(){var ch=0;live().forEach(function(t){if(t.t!=='exp'||t.rv||t.man)return;
+if(/^fee-/i.test(t.xid||'')){if(!/^Комісія/.test(t.n)){t.n='Комісія · '+t.n;ch++}return}
+if(t.sub==='Комісії'&&!/\bfee\b|комісі|charge|geb(ü|ue)hr|^wise$/i.test(t.n)){delete t.sub;ch++}});if(ch)save()})();
 function importCsv(txt,accId){var R=textRows(txt),mp=impDetect(R);if(!mp)return 'Не знайшов колонки «дата» і «сума». Перевір, що це виписка у форматі CSV.';return importRows(R,mp,accId)}
 
 // Вікно імпорту з попереднім переглядом і вибором колонок
@@ -1386,6 +1422,12 @@ function rkey(n){return String(n||'').replace(PROC,'').toLowerCase().replace(/[0
 // Загальні слова і мережі: [шаблон, категорія, підкатегорія]
 var GEN=[
 [/^wise$|\bfee\b|geb(ü|ue)hr|комісія|kontof(ü|ue)hrung/i,'Інше','Комісії'],
+[/e-?d[aá]lnice|vignette|vinieta|vinjeta|autobahn ?maut|\btoll\b|péage|peage|mautstelle/i,'Машина','Дороги'],
+[/thermal|lázn|lazn|\bspa\b|wellness|hotel|hostel|recepce|rezeption|ubytov|booking\.com|airbnb|pension\b/i,'Подорожі',''],
+[/jídeln|jideln|restaurace|hospoda|pivnice|kavárn|kavarn|bistro|trattoria|pizzeria/i,'Кафе',''],
+[/petrol|benzina|čerpac|cerpac|tankstelle|\bomv\b|\bmol\b|orlen|\beni\b|agip|total ?energies/i,'Машина','Паливо'],
+[/cukr[aá]rn|pek[aá]rn|konditorei|sushki|sushi/i,'Кафе',''],
+[/military|army ?shop|outdoor|decathlon|intersport/i,'Покупки',''],
 [/e-?center|edeka|marktkauf|rewe|aldi|lidl|penny|kaufland|globus|\breal\b|famila|\bspar\b|billa|albert|tesco|carrefour|biedronka|netto|norma|nahkauf|denns|alnatura|bio company|getränke|asia ?markt|supermarkt|lebensmittel/i,'Продукти','Супермаркет'],
 [/gastro|restaurant|ristorante|restaurace|pizzeria|pizza|imbiss|grill|sushi|burger|kebab|d(ö|o)ner|caf(é|e)\b|coffee|kaffee|bistro|\bbar\b|\bpub\b|b(ä|ae)ckerei|backhaus|bäcker|\beat\b|food|kantine|mensa|vapiano|nordsee|starbucks|mcdonald|kfc|subway|wolt|lieferando|uber ?eats|deliveroo|glovo/i,'Кафе'],
 [/hotel|marriott|hilton|\bibis\b|motel|hostel|airbnb|booking\.com|accor|radisson|\bnh\b|novotel|mercure|holiday inn|best western|pension|ferienwohnung/i,'Подорожі','Готелі'],
@@ -1418,6 +1460,12 @@ recat();
 function spread(x){if(!x||x.t!=='exp')return;var k=fzKey(rkey(x.n)),o=other(),n=0;if(!k)return;live().forEach(function(t){if(t!==x&&t.t==='exp'&&!t.rv&&t.c===o&&fzKey(rkey(t.n))===k){t.c=x.c;n++;var sel=document.querySelector('[data-rc="'+t.id+'"]');if(sel)sel.value=x.c}});if(n)save();return n}
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.rc){var x=S.tx.filter(function(q){return String(q.id)===t.dataset.rc})[0];if(x){x.man=1;spread(x)}}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a="esave"]');if(!b)return;var id=b.dataset.v;setTimeout(function(){var x=S.tx.filter(function(q){return String(q.id)===id})[0];if(x){x.man=1;spread(x);render()}},0)});
+(function(){var c=S.cats.filter(function(x){return x.n==='Машина'})[0];if(c&&c.subs&&c.subs.indexOf('Дороги')<0){c.subs.push('Дороги');save()}})();
+// Одноразово: перерахувати неперевірені витрати з кращими правилами (виправлення «huk» у прізвищах, комісії, Чехія)
+(function(){if((S.recv||0)>=2)return;var o=other(),ch=0;live().forEach(function(t){if(t.t!=='exp'||t.rv||t.man)return;
+if(t.c==='Машина'&&t.sub==='Страховка'&&!/\bhuk\b|versicherung|insur|страх|осаго|каско|allianz/i.test(t.n)){delete t.sub;t.c=o;ch++}
+if(/^Комісія · /.test(t.n)){if(t.c!==o||t.sub!=='Комісії'){t.c=o;t.sub='Комісії';ch++}return}
+var c=guess(t.n,t.mcc);if(c&&c!==o&&c!==t.c){t.c=c;delete t.sub;ch++}var sg=subGuess(t.n);if(sg&&sg.c===t.c&&t.sub!==sg.s){t.sub=sg.s;ch++}});S.recv=2;save()})();
 
 /* ---------- підказки «?»: коротко і простими словами ---------- */
 var HQ={
@@ -1476,6 +1524,31 @@ else if(a==='rsgo'){if(Date.now()<RST.until){$('rse').textContent='Забага�
  if(S.pin)sha(v).then(function(h){if(h===S.pin)resetDo();else fail()});else if(v.toUpperCase()==='СКИНУТИ')resetDo();else fail()}
 else if(a==='rsundo'){try{var o=JSON.parse(localStorage.getItem('budget-v2-undo'));if(o&&o.acc){S=o;fix();save();localStorage.removeItem('budget-v2-undo')}}catch(err){}shut();render()}});
 HQ.reset=['Скинути все','Видаляє всі дані в програмі на цьому телефоні. Захищено PIN-кодом, якщо він встановлений. Відразу після скидання можна повернути все назад.'];
+
+/* ---------- Вибір кількох операцій і видалення разом ---------- */
+var SELM=0,SELS={},SELUNDO=null,SELT=0;
+function selN(){return Object.keys(SELS).length}
+var _txListSel=txList;txList=function(){var h=_txListSel();if(!SELM)return h;
+return h.replace(/<div class="tx" data-a="edit" data-v="([^"]+)"/g,function(m,id){return '<div class="tx sel'+(SELS[id]?' on':'')+'" data-a="selt" data-v="'+id+'" role="checkbox" aria-checked="'+(SELS[id]?'true':'false')+'"'})};
+function selBar(){var n=selN();return '<div class="selbar">'+(SELM?'<span>'+(n?'Вибрано: '+n:'Торкнись операцій, щоб вибрати')+'</span><button data-a="selall">Усі</button><button data-a="selx">Готово</button>':'<button data-a="selm">Вибрати кілька</button>')+'</div>'}
+function selAct(){var a=$('selact');if(!SELM||!selN()){if(a)a.remove();return}
+if(!a){a=document.createElement('div');a.id='selact';document.body.appendChild(a)}
+a.innerHTML='<button class="btn" data-a="seldel">Видалити ('+selN()+')</button>'}
+function selDeco(){if(tab!=='tx'){SELM=0;SELS={};selAct();return}var sg=document.querySelector('#m .seg');if(sg&&!document.querySelector('#m .selbar'))sg.insertAdjacentHTML('afterend',selBar());selAct()}
+var _renderSel=render;render=function(){var r=_renderSel.apply(this,arguments);selDeco();return r};
+function selRedraw(){var l=$('lst');if(l)l.innerHTML=txList();var b=document.querySelector('#m .selbar');if(b)b.outerHTML=selBar();selAct()}
+function selToast(n){var t=$('seltoast');if(!t){t=document.createElement('div');t.id='seltoast';document.body.appendChild(t)}
+t.innerHTML='<span>Видалено: '+n+'</span><button data-a="selundo">Повернути</button>';t.classList.add('on');clearTimeout(SELT);SELT=setTimeout(function(){t.classList.remove('on');SELUNDO=null},7000)}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+if(!/^sel/.test(a))return;e.stopImmediatePropagation();e.preventDefault();
+if(a==='selm'){SELM=1;SELS={};selRedraw()}
+else if(a==='selx'){SELM=0;SELS={};selRedraw()}
+else if(a==='selt'){if(SELS[v])delete SELS[v];else SELS[v]=1;b.classList.toggle('on',!!SELS[v]);b.setAttribute('aria-checked',SELS[v]?'true':'false');var sb=document.querySelector('#m .selbar');if(sb)sb.outerHTML=selBar();selAct()}
+else if(a==='selall'){var R=document.querySelectorAll('#lst .tx.sel'),all=Array.prototype.every.call(R,function(x){return SELS[x.dataset.v]});SELS={};if(!all)Array.prototype.forEach.call(R,function(x){SELS[x.dataset.v]=1});selRedraw()}
+else if(a==='seldel'){var n=selN();open('<h3>Видалити '+n+' '+plural(n,'операцію','операції','операцій')+'?</h3><div class="mut" style="font-size:14px">Баланс рахунків і статистика перерахуються. Одразу після видалення можна натиснути «Повернути».</div><button class="btn rd" data-a="seldo">Видалити</button><button class="btn s2" data-a="x">Скасувати</button>')}
+else if(a==='seldo'){var ids=Object.keys(SELS);S.tx.forEach(function(q){if(SELS[String(q.id)])q.del=1});SELUNDO=ids;SELM=0;SELS={};save();shut();render();selToast(ids.length)}
+else if(a==='selundo'){if(SELUNDO){var U={};SELUNDO.forEach(function(i){U[i]=1});S.tx.forEach(function(q){if(U[String(q.id)])delete q.del});SELUNDO=null;save();render()}var t=$('seltoast');if(t)t.classList.remove('on')}
+},true);
 
 runRec();
 var HOT=window.claude&&window.claude.hot;

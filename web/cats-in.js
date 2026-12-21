@@ -9,6 +9,12 @@ function rkey(n){return String(n||'').replace(PROC,'').toLowerCase().replace(/[0
 // Загальні слова і мережі: [шаблон, категорія, підкатегорія]
 var GEN=[
 [/^wise$|\bfee\b|geb(ü|ue)hr|комісія|kontof(ü|ue)hrung/i,'Інше','Комісії'],
+[/e-?d[aá]lnice|vignette|vinieta|vinjeta|autobahn ?maut|\btoll\b|péage|peage|mautstelle/i,'Машина','Дороги'],
+[/thermal|lázn|lazn|\bspa\b|wellness|hotel|hostel|recepce|rezeption|ubytov|booking\.com|airbnb|pension\b/i,'Подорожі',''],
+[/jídeln|jideln|restaurace|hospoda|pivnice|kavárn|kavarn|bistro|trattoria|pizzeria/i,'Кафе',''],
+[/petrol|benzina|čerpac|cerpac|tankstelle|\bomv\b|\bmol\b|orlen|\beni\b|agip|total ?energies/i,'Машина','Паливо'],
+[/cukr[aá]rn|pek[aá]rn|konditorei|sushki|sushi/i,'Кафе',''],
+[/military|army ?shop|outdoor|decathlon|intersport/i,'Покупки',''],
 [/e-?center|edeka|marktkauf|rewe|aldi|lidl|penny|kaufland|globus|\breal\b|famila|\bspar\b|billa|albert|tesco|carrefour|biedronka|netto|norma|nahkauf|denns|alnatura|bio company|getränke|asia ?markt|supermarkt|lebensmittel/i,'Продукти','Супермаркет'],
 [/gastro|restaurant|ristorante|restaurace|pizzeria|pizza|imbiss|grill|sushi|burger|kebab|d(ö|o)ner|caf(é|e)\b|coffee|kaffee|bistro|\bbar\b|\bpub\b|b(ä|ae)ckerei|backhaus|bäcker|\beat\b|food|kantine|mensa|vapiano|nordsee|starbucks|mcdonald|kfc|subway|wolt|lieferando|uber ?eats|deliveroo|glovo/i,'Кафе'],
 [/hotel|marriott|hilton|\bibis\b|motel|hostel|airbnb|booking\.com|accor|radisson|\bnh\b|novotel|mercure|holiday inn|best western|pension|ferienwohnung/i,'Подорожі','Готелі'],
@@ -41,3 +47,9 @@ recat();
 function spread(x){if(!x||x.t!=='exp')return;var k=fzKey(rkey(x.n)),o=other(),n=0;if(!k)return;live().forEach(function(t){if(t!==x&&t.t==='exp'&&!t.rv&&t.c===o&&fzKey(rkey(t.n))===k){t.c=x.c;n++;var sel=document.querySelector('[data-rc="'+t.id+'"]');if(sel)sel.value=x.c}});if(n)save();return n}
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.rc){var x=S.tx.filter(function(q){return String(q.id)===t.dataset.rc})[0];if(x){x.man=1;spread(x)}}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a="esave"]');if(!b)return;var id=b.dataset.v;setTimeout(function(){var x=S.tx.filter(function(q){return String(q.id)===id})[0];if(x){x.man=1;spread(x);render()}},0)});
+(function(){var c=S.cats.filter(function(x){return x.n==='Машина'})[0];if(c&&c.subs&&c.subs.indexOf('Дороги')<0){c.subs.push('Дороги');save()}})();
+// Одноразово: перерахувати неперевірені витрати з кращими правилами (виправлення «huk» у прізвищах, комісії, Чехія)
+(function(){if((S.recv||0)>=2)return;var o=other(),ch=0;live().forEach(function(t){if(t.t!=='exp'||t.rv||t.man)return;
+if(t.c==='Машина'&&t.sub==='Страховка'&&!/\bhuk\b|versicherung|insur|страх|осаго|каско|allianz/i.test(t.n)){delete t.sub;t.c=o;ch++}
+if(/^Комісія · /.test(t.n)){if(t.c!==o||t.sub!=='Комісії'){t.c=o;t.sub='Комісії';ch++}return}
+var c=guess(t.n,t.mcc);if(c&&c!==o&&c!==t.c){t.c=c;delete t.sub;ch++}var sg=subGuess(t.n);if(sg&&sg.c===t.c&&t.sub!==sg.s){t.sub=sg.s;ch++}});S.recv=2;save()})();

@@ -57,19 +57,20 @@ if(/conversion|exchange|обмін валют/.test(ty)||/^(converted|обмін
 if(mp.sh>-1&&/^(s|soll|d|dr|debit)$/i.test(String(r[mp.sh]||'').trim()))v=-Math.abs(v);else if(v>0&&/^(debit|dr|списання|витрата|outgoing)$/.test(ty))v=-v;
 var name=impName(mp.m>-1&&r[mp.m]?r[mp.m]:'')||impName((v>0&&mp.pr>-1&&r[mp.pr])?r[mp.pr]:mp.cp>-1?r[mp.cp]:'')||impName(ds)||(mp.ds>-1?ds:'');
 if(ds&&name!==ds&&mp.m<0&&mp.cp>-1&&r[mp.cp]&&!/^(карткова|card transaction|надіслано|отримано|sent money|received money)/i.test(ds))name+=' · '+ds;
-var cpC=mp.cp>-1?r[mp.cp]:'',prC=mp.pr>-1?r[mp.pr]:'';
-return {bl:mp.bl>-1?parseNum(r[mp.bl]):NaN,cpn:v>0?(prC||cpC):(cpC&&cpC!==prC?cpC:prC||cpC),raw:ds,d:d,v:v,n:name.slice(0,120),id:mp.id>-1?r[mp.id]:'',mcc:mp.mcc>-1?+(r[mp.mcc]||0)||0:0,cur:mp.cur>-1?String(r[mp.cur]||'').toUpperCase():''}}
+var cpC=mp.cp>-1?r[mp.cp]:'',prC=mp.pr>-1?r[mp.pr]:'',xid=mp.id>-1?String(r[mp.id]||''):'',fee=/^fee-/i.test(xid)||/^(wise charges for|комісія за|charges? for|fee for)\b/i.test(String(ds).trim());if(fee&&!/^Комісія/.test(name))name='Комісія · '+name;ds=String(ds).replace(/\((fee|комісія|комісії)[^)]*\)/gi,'').trim();
+return {fee:fee,bl:mp.bl>-1?parseNum(r[mp.bl]):NaN,cpn:v>0?(prC||cpC):(cpC&&cpC!==prC?cpC:prC||cpC),raw:ds,d:d,v:v,n:name.slice(0,120),id:mp.id>-1?r[mp.id]:'',mcc:mp.mcc>-1?+(r[mp.mcc]||0)||0:0,cur:mp.cur>-1?String(r[mp.cur]||'').toUpperCase():''}}
 function impAll(R,mp){var L=[],k={bad:0,st:0,fx:0};R.slice(mp.h+1).forEach(function(r){var x=impRow(r,mp);if(x.skip)k[x.skip]++;else L.push(x)});return {L:L,k:k}}
 function importRows(R,mp,accId){var res=impAll(R,mp),add=0,dup=0,fix1=0,ac=accOf(accId),before=live();
 if(mp.hold>-1){S.self=S.self||[];R.slice(mp.h+1).forEach(function(r){var h=String(r[mp.hold]||'').trim();if(h&&!S.self.some(function(x){return fzKey(x)===fzKey(h)}))S.self.push(h)})}
 res.L.forEach(function(x){var a=Math.round(Math.abs(x.v)*100),t=x.v<0?'exp':'in';
 var self=x.cpn&&window.isSelf&&isSelf(x.cpn);
-var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&(o.t===t||o.t==='tr')&&(o.n||'').replace(/^Переказ собі · /,'')===x.n))})[0];if(old){if(self&&old.t==='exp'&&!old.rv&&!old.man){old.t='tr';old.c='Переказ';old.n='Переказ собі · '+old.n}
+var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&(o.t===t||o.t==='tr')&&(o.n||'').replace(/^Переказ собі · /,'')===x.n))})[0];if(old){if(old.t==='exp'&&!old.rv&&!old.man&&old.sub==='Комісії'&&!x.fee){delete old.sub;var gc=guess(x.n,x.mcc)||other();if(gc!==old.c)old.c=gc;var gs=subGuess(x.n);if(gs&&gs.c===old.c)old.sub=gs.s;fix1++}
+if(self&&old.t==='exp'&&!old.rv&&!old.man){old.t='tr';old.c='Переказ';old.n='Переказ собі · '+old.n}
 else if(x.v>0&&((old.t==='tr'&&!old.to)||(old.t==='adj'&&self&&!old.rv&&!old.man))){var nt=self&&!selfInc()?'adj':'in';if(old.t!==nt||nt==='in'){if(nt==='adj'){old.t='adj';old.c='Переказ'}else{old.t='in';old.c='Дохід';old.n=self?'Поповнення · '+x.n:x.n}fix1++}}dup++;return}
 if(self&&x.v>0&&selfInc()){S.tx.push({id:uid()+(RK++),d:x.d,t:'in',a:a,acc:accId,c:'Дохід',n:'Поповнення · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 if(self){S.tx.push({id:uid()+(RK++),d:x.d,t:x.v>0?'adj':'tr',a:a,acc:accId,c:'Переказ',n:'Переказ собі · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
-var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
-if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
+var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':x.fee?other():(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
+if(x.fee&&t==='exp')r.sub='Комісії';else if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
 var anc=impAnchor(res.L,ac);if(typeof recat==='function')recat();save();IMPLAST={add:add,dup:dup,fx:res.k.fx,st:res.k.st,bad:res.k.bad,fix:fix1,anc:anc?ac.id:0};return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+(fix1?', виправлено раніше імпортованих: '+fix1:'')+(anc?'. Залишок рахунку звірено з випискою: '+fm(bal(ac),ac.cur):'')+'. Нові операції чекають в «Огляді операцій».'}
 // Якщо у виписці є колонка залишку — підганяємо початковий залишок рахунку, щоб баланс збігся з банком
 function impAnchor(L,ac){var B=L.filter(function(x){return isFinite(x.bl)&&(!x.cur||x.cur===ac.cur)});if(!B.length)return 0;var asc=B[0].d<=B[B.length-1].d,last=B[0];
@@ -83,6 +84,10 @@ open('<div class="impok"><div class="okc"><svg viewBox="0 0 24 24" aria-hidden="
 (pn&&T.add?'<button class="btn" data-a="review">Перевірити нові операції ('+pn+')</button><button class="btn s2" data-a="x">Готово</button>':'<button class="btn" data-a="x">Готово</button>'))}
 // Поповнення з власного рахунку: якщо того рахунку в програмі немає (рахунок один) — для бюджету це дохід
 function selfInc(){return S.acc.filter(function(a){return a.k!=='lend'}).length<2}
+// Ремонт: «(fee: …)» в описі картки помилково робило покупку «Комісією»
+(function(){var ch=0;live().forEach(function(t){if(t.t!=='exp'||t.rv||t.man)return;
+if(/^fee-/i.test(t.xid||'')){if(!/^Комісія/.test(t.n)){t.n='Комісія · '+t.n;ch++}return}
+if(t.sub==='Комісії'&&!/\bfee\b|комісі|charge|geb(ü|ue)hr|^wise$/i.test(t.n)){delete t.sub;ch++}});if(ch)save()})();
 function importCsv(txt,accId){var R=textRows(txt),mp=impDetect(R);if(!mp)return 'Не знайшов колонки «дата» і «сума». Перевір, що це виписка у форматі CSV.';return importRows(R,mp,accId)}
 
 // Вікно імпорту з попереднім переглядом і вибором колонок
