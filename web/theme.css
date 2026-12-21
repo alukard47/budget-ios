@@ -218,3 +218,7 @@ box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -
 /* --- Доходи й витрати: спокійні зелений і червоний, без неону --- */
 .pi{background:linear-gradient(180deg,#5cc98f,#2f8a5a)!important;box-shadow:none!important}
 .po{background:linear-gradient(180deg,#e8675f,#a83530)!important;box-shadow:none!important}
+/* швидкі кнопки: дохід зелений, витрата червона, переказ сталевий — спокійно, без неону */
+.q button[data-v="in"] span{color:var(--in);text-shadow:0 0 8px rgba(70,185,124,.35)}
+.q button[data-v="exp"] span{color:var(--out);text-shadow:0 0 8px rgba(224,82,76,.35)}
+.q button[data-v="tr"] span{color:#AEB9CB;text-shadow:none}

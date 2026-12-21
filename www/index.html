@@ -407,6 +407,10 @@ box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -
 /* --- Доходи й витрати: спокійні зелений і червоний, без неону --- */
 .pi{background:linear-gradient(180deg,#5cc98f,#2f8a5a)!important;box-shadow:none!important}
 .po{background:linear-gradient(180deg,#e8675f,#a83530)!important;box-shadow:none!important}
+/* швидкі кнопки: дохід зелений, витрата червона, переказ сталевий — спокійно, без неону */
+.q button[data-v="in"] span{color:var(--in);text-shadow:0 0 8px rgba(70,185,124,.35)}
+.q button[data-v="exp"] span{color:var(--out);text-shadow:0 0 8px rgba(224,82,76,.35)}
+.q button[data-v="tr"] span{color:#AEB9CB;text-shadow:none}
 </style></head>
 <body>
 <main id="m"></main>
@@ -1138,7 +1142,7 @@ var K=Object.keys(by).sort(function(a,b){return by[b]-by[a]});if(!K.length||(K.l
 return '<h2>Підкатегорії</h2><div class="card">'+K.map(function(k){var pc=tot?Math.round(by[k]/tot*100):0;return '<div class="it"><div class="t"><span>'+esc(k)+'</span><span>'+fmD(by[k])+' · '+pc+'%</span></div><div class="bar" style="margin-top:8px"><i style="width:'+Math.max(2,pc)+'%"></i></div></div>'}).join('')+'</div>'}
 
 /* ---------- імпорт виписок: CSV, Excel, OFX, QIF; будь-який банк ---------- */
-var XLSX_URL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',IMP=null,IMPL=null;
+var XLSX_URL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',IMP=null,IMPL=null,IMPS=[],IMPLAST=null;
 // Розбір CSV з лапками і переносами рядків усередині полів
 function csvRows(t){t=String(t||'').replace(/^\uFEFF/,'');var first=t.split(/\r?\n/).filter(function(l){return l.trim()}).slice(0,40),best=',',bs=0;
 [';','\t',',','|'].forEach(function(s){var n=first.map(function(l){return splitRow(l,s).length}),m=Math.max.apply(null,n.concat([0]));var k=n.filter(function(x){return x===m}).length;if(m>1&&m*k>bs){bs=m*k;best=s}});
@@ -1206,17 +1210,26 @@ var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(
 if(self){S.tx.push({id:uid()+(RK++),d:x.d,t:'tr',a:a,acc:accId,c:'Переказ',n:'Переказ собі · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
 if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
-if(typeof recat==='function')recat();save();return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+'. Нові операції чекають в «Огляді операцій».'}
+if(typeof recat==='function')recat();save();IMPLAST={add:add,dup:dup,fx:res.k.fx,st:res.k.st,bad:res.k.bad};return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+'. Нові операції чекають в «Огляді операцій».'}
 function importCsv(txt,accId){var R=textRows(txt),mp=impDetect(R);if(!mp)return 'Не знайшов колонки «дата» і «сума». Перевір, що це виписка у форматі CSV.';return importRows(R,mp,accId)}
 
 // Вікно імпорту з попереднім переглядом і вибором колонок
-function impSheet(){IMP=null;open('<h3>Імпорт виписки</h3><div class="mut" style="font-size:14px">Підходить файл будь-якого банку: <b style="color:var(--ink)">CSV, Excel (XLSX, XLS), OFX, QIF</b>. monobank, ПриватБанк, Wise, Revolut, N26, PayPal, Sparkasse, ING, DKB та інші. Колонки знайдуться самі, а якщо ні — вибери їх нижче.<br><br>Файл читається тільки на цьому телефоні.</div>'+
-'<label for="cva">Рахунок</label><select id="cva">'+opts(S.acc)+'</select><label class="btn s2" for="imf" style="display:flex;align-items:center;justify-content:center;margin-top:12px;cursor:pointer">Вибрати файл виписки</label><input id="imf" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,.ofx,.qfx,.qif,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">'+
+function impSheet(){IMP=null;IMPS=[];open('<h3>Імпорт виписки</h3><div class="mut" style="font-size:14px">Підходить файл будь-якого банку: <b style="color:var(--ink)">CSV, Excel (XLSX, XLS), OFX, QIF</b>. monobank, ПриватБанк, Wise, Revolut, N26, PayPal, Sparkasse, ING, DKB та інші. Колонки знайдуться самі, а якщо ні — вибери їх нижче.<br><br>Файл читається тільки на цьому телефоні.</div>'+
+'<label for="cva">Рахунок</label><select id="cva">'+opts(S.acc)+'</select><label class="btn s2" for="imf" style="display:flex;align-items:center;justify-content:center;margin-top:12px;cursor:pointer">Вибрати файли виписок</label><input id="imf" type="file" multiple accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,.ofx,.qfx,.qif,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">'+
 '<div class="cs" id="imn"></div><details style="margin-top:10px"><summary class="mut" style="font-size:14px;cursor:pointer">Або встав текст CSV</summary><textarea id="cv" style="margin-top:8px"></textarea></details><div id="imp"></div><div class="cs" id="cvr"></div><button class="btn" data-a="impgo">Імпортувати</button><button class="btn s2" data-a="x">Закрити</button>')}
-function impSet(R,name){var mp=impDetect(R);IMP={R:R,mp:mp||{h:0,H:R[0]||[],d:-1,a:-1,o:-1,i:-1,sh:-1,m:-1,pr:-1,cp:-1,ds:-1,id:-1,st:-1,ty:-1,mcc:-1,cur:-1}};
-if(mp&&mp.cur>-1){var cs={};R.slice(mp.h+1).forEach(function(r){var c=String(r[mp.cur]||'').toUpperCase();if(c)cs[c]=1});var cc=Object.keys(cs);
-if(cc.length===1&&accOf(+val('cva')).cur!==cc[0]){var m2=S.acc.filter(function(a){return a.cur===cc[0]})[0];if(m2)$('cva').value=String(m2.id)}IMP.cur=cc}
-if(name!=null)$('imn').textContent=name;impView()}
+var IMPE={h:0,d:-1,a:-1,o:-1,i:-1,sh:-1,m:-1,pr:-1,cp:-1,ds:-1,id:-1,st:-1,ty:-1,mcc:-1,cur:-1};
+function impMake(R,name){var mp=impDetect(R),e={R:R,name:name,mp:mp||Object.assign({H:R[0]||[]},IMPE),ok:!!mp,acc:0};
+if(mp&&mp.cur>-1){var cs={};R.slice(mp.h+1).forEach(function(r){var c=String(r[mp.cur]||'').toUpperCase();if(c)cs[c]=1});var cc=Object.keys(cs);e.cur=cc;
+if(cc.length===1){var m2=S.acc.filter(function(a){return a.cur===cc[0]})[0];if(m2)e.acc=m2.id}}return e}
+function impSet(R,name){IMPS=[impMake(R,name)];impShow()}
+function impShow(){var lb=document.querySelector('label[for="cva"]'),multi=IMPS.length>1;if(lb)lb.style.display=multi?'none':'';if($('cva'))$('cva').style.display=multi?'none':'';
+if(!multi){IMP=IMPS[0]||null;if(IMP&&IMP.acc&&accOf(+val('cva')).cur!==accOf(IMP.acc).cur)$('cva').value=String(IMP.acc);$('imn').textContent=IMP&&IMP.name?IMP.name:'';if(IMP)impView();else $('imp').innerHTML='';return}
+IMP=null;$('imn').textContent='Файлів: '+IMPS.length+'. Для кожного вибери рахунок.';impMulti()}
+function impMulti(){var b=$('imp');if(!b)return;var dv=+val('cva');
+b.innerHTML=IMPS.map(function(e,i){var L=e.ok?impAll(e.R,e.mp).L:[],ac=accOf(e.acc||dv),cur=e.cur&&e.cur.length===1?e.cur[0]:'';
+return '<div class="card note imfile" style="margin-top:12px"><div class="t" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><b style="word-break:break-word">'+esc(e.name||'Файл')+'</b><button class="x" data-a="imrm" data-v="'+i+'" aria-label="Прибрати файл">×</button></div>'+
+(L.length?'<div style="margin-top:4px">'+(e.mp.bank?esc(e.mp.bank)+': ':'')+L.length+' операцій, '+impRange(L)+'</div><label for="ima-'+i+'">Рахунок</label><select id="ima-'+i+'" data-i="'+i+'">'+opts(S.acc,e.acc||dv)+'</select>'+(cur&&cur!==ac.cur?'<div style="margin-top:6px">Увага: у файлі валюта '+esc(cur)+', а рахунок у '+esc(ac.cur)+'.</div>':'')
+:'<div style="margin-top:4px">Не знайшов колонки дати і суми. Завантаж цей файл окремо, щоб вибрати їх вручну.</div>')+'</div>'}).join('')}
 function impSel(k,lab){var H=IMP.mp.H||[];return '<label for="im-'+k+'">'+lab+'</label><select id="im-'+k+'" data-k="'+k+'"><option value="-1">—</option>'+H.map(function(h,i){return '<option value="'+i+'"'+(IMP.mp[k]===i?' selected':'')+'>'+esc(h||('Колонка '+(i+1)))+'</option>'}).join('')+'</select>'}
 function impView(){var b=$('imp');if(!b||!IMP)return;var mp=IMP.mp,res=mp.d>-1&&(mp.a>-1||mp.o>-1||mp.i>-1)?impAll(IMP.R,mp):{L:[],k:{}},L=res.L;
 var cur=IMP.cur&&IMP.cur.length===1?IMP.cur[0]:'',ac=accOf(+val('cva'));
@@ -1225,20 +1238,26 @@ b.innerHTML=(L.length?'<div class="card note" style="margin-top:12px"><b>'+(mp.b
 :'<div class="card note" style="margin-top:12px">Не вдалося знайти колонки самостійно. Вибери, де дата і сума.</div>')+
 '<details'+(L.length?'':' open')+' style="margin-top:8px"><summary class="mut" style="font-size:14px;cursor:pointer">Колонки файлу</summary>'+impSel('d','Дата')+impSel('a','Сума (мінус = витрата)')+impSel('o','Або окремо: витрата')+impSel('i','і надходження')+impSel('m','Магазин')+impSel('cp','Отримувач або платник')+impSel('ds','Опис')+'</details>'}
 function impRange(L){var D=L.map(function(x){return x.d}).sort();return D[0].split('-').reverse().join('.')+' – '+D[D.length-1].split('-').reverse().join('.')}
-function impFile(f){$('imn').textContent='Читаю «'+f.name+'»…';$('cvr').textContent='';var ext=(f.name.split('.').pop()||'').toLowerCase();
-if(ext==='pdf'){$('imn').textContent='PDF не підходить: у застосунку банку вибери експорт у CSV або Excel.';return}
-var fr=new FileReader();fr.onload=function(){var buf=fr.result;
-if(/^(xlsx|xls|ods)$/.test(ext)||(new Uint8Array(buf.slice(0,2))[0]===0x50&&new Uint8Array(buf.slice(0,2))[1]===0x4b)){$('imn').textContent='Відкриваю Excel…';
-xlsxLib().then(function(){impSet(xlsxRows(buf),'«'+f.name+'»')}).catch(function(){$('imn').textContent='Для Excel потрібен інтернет (перший раз). Або збережи файл як CSV.'});return}
-impSet(textRows(decodeBuf(buf)),'«'+f.name+'»')};fr.readAsArrayBuffer(f)}
-
+function impRead(f){return new Promise(function(done){var nm='«'+f.name+'»',ext=(f.name.split('.').pop()||'').toLowerCase();
+if(ext==='pdf')return done({err:nm+': PDF не підходить, у застосунку банку вибери експорт у CSV або Excel.'});
+var fr=new FileReader();fr.onerror=function(){done({err:nm+': не вдалося прочитати файл.'})};fr.onload=function(){var buf=fr.result,u=new Uint8Array(buf.slice(0,2));
+try{if(/^(xlsx|xls|ods)$/.test(ext)||(u[0]===0x50&&u[1]===0x4b)){$('imn').textContent='Відкриваю Excel…';
+xlsxLib().then(function(){done(impMake(xlsxRows(buf),nm))}).catch(function(){done({err:nm+': для Excel потрібен інтернет (перший раз). Або збережи файл як CSV.'})});return}
+done(impMake(textRows(decodeBuf(buf)),nm))}catch(er){done({err:nm+': не вдалося розібрати файл.'})}};fr.readAsArrayBuffer(f)})}
+function impFiles(fs){$('cvr').textContent='';$('imn').textContent=fs.length>1?'Читаю '+fs.length+' файли…':'Читаю «'+fs[0].name+'»…';var errs=[],p=Promise.resolve();
+fs.forEach(function(f){p=p.then(function(){return impRead(f)}).then(function(e){if(e.err)errs.push(e.err);else{IMPS=IMPS.filter(function(x){return x.name!==e.name});IMPS.push(e)}})});
+p.then(function(){impShow();if(errs.length)$('cvr').textContent=errs.join(' ')})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
 if(a==='csvi'){e.stopImmediatePropagation();e.stopPropagation();impSheet()}
+else if(a==='imrm'){IMPS.splice(+b.dataset.v,1);impShow()}
+else if(a==='impgo'&&IMPS.length>1){var T={add:0,dup:0,fx:0,st:0,bad:0},n=0,sk=0;IMPS.forEach(function(x){var mp=x.mp;if(!x.ok||mp.d<0||(mp.a<0&&mp.o<0&&mp.i<0)){sk++;return}importRows(x.R,mp,x.acc||+val('cva'));n++;Object.keys(T).forEach(function(k){T[k]+=IMPLAST[k]||0})});
+$('cvr').textContent='Файлів імпортовано: '+n+(sk?', пропущено: '+sk:'')+'. Додано '+T.add+', дублів пропущено '+T.dup+(T.fx?', обмінів валют пропущено '+T.fx:'')+(T.st?', скасованих пропущено '+T.st:'')+(T.bad?', незрозумілих рядків '+T.bad:'')+'. Нові операції чекають в «Огляді операцій».';render()}
 else if(a==='impgo'){if(!IMP&&val('cv').trim())impSet(textRows(val('cv')),null);if(!IMP){$('cvr').textContent='Спершу вибери файл виписки.';return}
 var mp=IMP.mp;if(mp.d<0||(mp.a<0&&mp.o<0&&mp.i<0)){$('cvr').textContent='Вибери колонки дати і суми.';return}$('cvr').textContent=importRows(IMP.R,mp,+val('cva'));render()}},true);
-document.addEventListener('change',function(e){var t=e.target;if(t.id==='imf'&&t.files&&t.files[0]){impFile(t.files[0]);t.value=''}
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='imf'&&t.files&&t.files[0]){var fs=Array.prototype.slice.call(t.files);t.value='';impFiles(fs)}
+else if(t.id&&t.id.indexOf('ima-')===0&&IMPS[+t.dataset.i]){IMPS[+t.dataset.i].acc=+t.value;impMulti()}
 else if(t.id&&t.id.indexOf('im-')===0&&IMP){IMP.mp[t.dataset.k]=+t.value;if(t.dataset.k==='d'){var dm=0,md=0;IMP.R.slice(IMP.mp.h+1).forEach(function(r){var m=String(r[IMP.mp.d]||'').match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-]/);if(m){if(+m[1]>12)dm++;if(+m[2]>12)md++}});IMP.mp.mdy=md>dm}impView()}
-else if(t.id==='cva'&&IMP)impView()});
+else if(t.id==='cva'&&IMP)impView();else if(t.id==='cva'&&IMPS.length>1)impMulti()});
 var IMPT=0;document.addEventListener('input',function(e){if(e.target.id==='cv'){clearTimeout(IMPT);IMPT=setTimeout(function(){var v=val('cv');if(v.trim())impSet(textRows(v),'Текст із поля');},400)}});
 
 // Відомі мережі, яких бракувало (лише якщо ще не задані)
