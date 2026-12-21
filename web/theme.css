@@ -274,3 +274,10 @@ background:linear-gradient(180deg,#1f242d 72%,rgba(31,36,45,0));-webkit-backdrop
 .ax{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:#8b94a3;
 background:var(--raise);border:1px solid rgba(255,255,255,.06);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);z-index:3}
 .ax:active{transform:scale(.92)}
+
+/* --- Головна: «Усе моє» під головною сумою, «На решту місяця» внизу картки --- */
+.nw.top{margin-top:8px;border-top:0;box-shadow:none;padding:2px 0 0!important;font-size:15px}
+.nw.top b{font-size:15px}
+.nw.nr{align-items:baseline}
+.nw.nr b{margin-left:auto}
+.hero .nw.nr small{margin-left:8px;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}

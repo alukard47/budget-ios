@@ -463,6 +463,13 @@ background:linear-gradient(180deg,#1f242d 72%,rgba(31,36,45,0));-webkit-backdrop
 .ax{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:#8b94a3;
 background:var(--raise);border:1px solid rgba(255,255,255,.06);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);z-index:3}
 .ax:active{transform:scale(.92)}
+
+/* --- Головна: «Усе моє» під головною сумою, «На решту місяця» внизу картки --- */
+.nw.top{margin-top:8px;border-top:0;box-shadow:none;padding:2px 0 0!important;font-size:15px}
+.nw.top b{font-size:15px}
+.nw.nr{align-items:baseline}
+.nw.nr b{margin-left:auto}
+.hero .nw.nr small{margin-left:8px;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}
 </style></head>
 <body>
 <main id="m"></main>
@@ -794,13 +801,13 @@ function curSel(id,sel){return '<select id="'+id+'">'+CUR.map(function(c){return
 function render(){var s=stats(),h='',w=worth(),now=iso();
 if(tab==='home'){
 var lim=0,sp=0;S.cats.forEach(function(c){var L=limitOf(c);if(L>0){lim+=L;sp+=s.by[c.n]||0}});
-var head,big,subl,cur=M===now.slice(0,7);
+var head,big,subl,cur=M===now.slice(0,7),rest='';
 if(cur){var sf=safe(s);if(sf.p.v>0){head='Можна витратити сьогодні'+hq('today');big='<div class="big" data-cu="'+Math.max(0,sf.today)+'">'+fmD(Math.max(0,sf.today))+'</div>';
-subl=(sf.today<0?'Сьогодні вже більше норми на '+fmD(-sf.today)+'. ':'')+'На решту місяця: '+fmD(sf.rest)+' ('+sf.left+' дн.)'}
+subl=sf.today<0?'Сьогодні вже більше норми на '+fmD(-sf.today)+'.':'';rest='<div class="nw nr"><span>На решту місяця</span><b data-cu="'+sf.rest+'">'+fmD(sf.rest)+'</b><small>'+sf.left+' дн.</small></div>'}
 else{head='Можна витратити сьогодні'+hq('today');big='<div class="big">—</div>';subl='Додай дохід або ліміти категорій — і тут буде сума на день.'}}
 else{head='Залишок місяця'+hq('result');big='<div class="big'+(s.i-s.e<0?' neg':'')+'" data-cu="'+(s.i-s.e)+'">'+fmD(s.i-s.e)+'</div>';subl=s.i-s.e>0?'Заробив більше, ніж витратив':s.i-s.e<0?'Витратив більше, ніж заробив':'Доходи і витрати рівні'}
 var pn=pending().length;
-h=nav()+'<div class="hero"><div class="t"><small>'+head+'</small><div class="hs"><button class="sw'+(S.hide?' on':'')+'" data-a="hide" role="switch" aria-checked="'+(S.hide?'true':'false')+'" aria-label="Приховати суми"><i></i></button>'+curSel('dc',S.disp).replace('<select','<select aria-label="Валюта показу"')+'</div></div>'+big+'<div class="sub">'+subl+'</div><div class="two"><button class="tl" data-a="go" data-v="tx|in|"><small>Доходи ›</small><b class="in" data-cu="'+s.i+'">'+fmD(s.i)+'</b></button><button class="tl" data-a="go" data-v="tx|exp|"><small>Витрати ›</small><b class="out" data-cu="'+s.e+'">'+fmD(s.e)+'</b></button></div><button class="nw" data-a="go" data-v="pf"><span>Усе моє'+hq('worth')+' ›</span><b data-cu="'+w+'">'+fmD(w)+'</b></button><div class="two q"><button data-a="q" data-v="in"><span>↙</span>Дохід</button><button data-a="q" data-v="exp"><span>↗</span>Витрата</button><button data-a="q" data-v="tr"><span>⇄</span>Переказ</button></div>'+
+h=nav()+'<div class="hero"><div class="t"><small>'+head+'</small><div class="hs"><button class="sw'+(S.hide?' on':'')+'" data-a="hide" role="switch" aria-checked="'+(S.hide?'true':'false')+'" aria-label="Приховати суми"><i></i></button>'+curSel('dc',S.disp).replace('<select','<select aria-label="Валюта показу"')+'</div></div>'+big+'<button class="nw top" data-a="go" data-v="pf"><span>Усе моє'+hq('worth')+' ›</span><b data-cu="'+w+'">'+fmD(w)+'</b></button>'+(subl?'<div class="sub">'+subl+'</div>':'')+'<div class="two"><button class="tl" data-a="go" data-v="tx|in|"><small>Доходи ›</small><b class="in" data-cu="'+s.i+'">'+fmD(s.i)+'</b></button><button class="tl" data-a="go" data-v="tx|exp|"><small>Витрати ›</small><b class="out" data-cu="'+s.e+'">'+fmD(s.e)+'</b></button></div>'+rest+'<div class="two q"><button data-a="q" data-v="in"><span>↙</span>Дохід</button><button data-a="q" data-v="exp"><span>↗</span>Витрата</button><button data-a="q" data-v="tr"><span>⇄</span>Переказ</button></div>'+
 (lim>0?gauge(sp,lim):'')+(s.i>0?'<div class="mut" data-a="go" data-v="plan" style="margin-top:10px;font-size:14px;cursor:pointer">'+(s.i>=s.e?'Відкладено '+Math.round((s.i-s.e)/s.i*100)+'% доходу':'Витрачено на '+Math.round((s.e-s.i)/s.i*100)+'% більше, ніж дохід')+hq('saved')+'</div>':'')+'</div>'+
 (pn?'<button class="card ban" data-a="review"><i class="dot"></i><div><b>Огляд: '+pn+' '+plural(pn,'операція','операції','операцій')+' чекають перевірки</b><span>Хвилина на тиждень, і категорії будуть точними</span></div></button>':'')+
 (CS==='newer'?'<div class="card note">'+esc(cloudLine())+'<button class="lnk" data-a="cload">Завантажити копію з хмари</button><button class="lnk" data-a="ckeep">Залишити дані цього пристрою</button></div>':'')+
