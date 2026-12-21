@@ -11,6 +11,7 @@ const rcpt = fs.readFileSync(R('web/receipt-in.js'), 'utf8');
 const forms = fs.readFileSync(R('web/forms-in.js'), 'utf8');
 const imp = fs.readFileSync(R('web/import-in.js'), 'utf8');
 const fuzzy = fs.readFileSync(R('web/fuzzy-in.js'), 'utf8');
+const help = fs.readFileSync(R('web/help-in.js'), 'utf8');
 
 function rep(from, to) {
   const n = h.split(from).length - 1;
@@ -58,7 +59,7 @@ rep('function lock(){if(!S.pin)return;', 'function lockPin(){');
 rep('<button class="btn s2" data-a="csvi">', '<button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">'+(WEB?'Захист':'Face ID і нагадування')+'</button><button class="btn s2" data-a="csvi">');
 
 // 8. Нативний код усередині основного скрипта (бачить S, render, guess…)
-rep('\nrunRec();\nvar HOT=', '\n' + ios + '\n' + rcpt + '\n' + forms + '\n' + imp + '\n' + fuzzy + '\nrunRec();\nvar HOT=');
+rep('\nrunRec();\nvar HOT=', '\n' + ios + '\n' + rcpt + '\n' + forms + '\n' + imp + '\n' + fuzzy + '\n' + help + '\nrunRec();\nvar HOT=');
 rep('\'<label for="a">Сума</label><input class="amt" id="a" inputmode="decimal" placeholder="0">\'', '(F===\'exp\'?rcptUi():\'\')+\'<label for="a">Сума</label><input class="amt" id="a" inputmode="decimal" placeholder="0">\'');
 
 if (WEB) {
