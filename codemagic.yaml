@@ -1,0 +1,35 @@
+# Збірка без Mac: Codemagic → TestFlight.
+# Потрібні: платний Apple Developer Program і ключ App Store Connect API,
+# доданий у Codemagic (Teams → Integrations → Developer Portal) під назвою "budget-asc".
+workflows:
+  ios-testflight:
+    name: Бюджет → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: budget-asc
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.example.budget   # той самий, що BUNDLE_ID_BASE у Xcode
+    scripts:
+      - name: Залежності
+        script: npm ci
+      - name: Веб-частина і синхронізація з iOS
+        script: npm run build
+      - name: Підписування
+        script: xcode-project use-profiles
+      - name: Номер збірки
+        script: |
+          cd ios/App
+          agvtool new-version -all $BUILD_NUMBER
+      - name: Збірка .ipa
+        script: xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -1,0 +1,15 @@
+{
+  "appId": "com.example.budget",
+  "appName": "Бюджет",
+  "webDir": "www",
+  "backgroundColor": "#101319",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Budget",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "LocalNotifications": { "iconColor": "#FD0002" }
+  }
+}
