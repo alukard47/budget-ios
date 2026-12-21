@@ -434,6 +434,21 @@ box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1
 .bar i.w{background:linear-gradient(90deg,#4a3410,#d9a441);box-shadow:none}
 .bar i.o{background:linear-gradient(90deg,#4C0B14,#b8302b 60%,#E0524C);box-shadow:0 0 8px rgba(224,82,76,.35)}
 .q button[data-a="newdebt"] span,.q button[data-a="newrec"] span,.q button[data-a="newgoal"] span{color:#AEB9CB;text-shadow:none}
+
+/* --- Підтвердження імпорту --- */
+.impok{text-align:center;padding:10px 0 6px}
+.impok h3{margin:14px 0 4px}
+.impok .mut{font-size:14px}
+.okc{width:64px;height:64px;margin:4px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#eafff3;
+background:radial-gradient(circle at 35% 28%,#6fd3a0,#2f8a5a 70%);box-shadow:0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45),0 0 0 4px #0a0d12,0 0 0 5px rgba(255,255,255,.06);
+animation:okp .5s var(--spring) both}
+.okc svg{width:32px;height:32px}
+@keyframes okp{from{transform:scale(.4);opacity:0}}
+.impst{margin:16px 0 12px;padding:4px 16px}
+.impst .t{padding:11px 0;font-size:14px;border-bottom:1px solid rgba(0,0,0,.5);box-shadow:0 1px 0 rgba(255,255,255,.03)}
+.impst .t:last-child{border:0;box-shadow:none}
+.impst .t span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.impst .t span.in{color:var(--in)}
 </style></head>
 <body>
 <main id="m"></main>
@@ -1235,11 +1250,17 @@ else if(x.v>0&&old.t==='tr'&&!old.to){if(self){old.t='adj';old.c='Переказ
 if(self){S.tx.push({id:uid()+(RK++),d:x.d,t:x.v>0?'adj':'tr',a:a,acc:accId,c:'Переказ',n:'Переказ собі · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
 if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
-var anc=impAnchor(res.L,ac);if(typeof recat==='function')recat();save();IMPLAST={add:add,dup:dup,fx:res.k.fx,st:res.k.st,bad:res.k.bad};return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+(fix1?', виправлено раніше імпортованих: '+fix1:'')+(anc?'. Залишок рахунку звірено з випискою: '+fm(bal(ac),ac.cur):'')+'. Нові операції чекають в «Огляді операцій».'}
+var anc=impAnchor(res.L,ac);if(typeof recat==='function')recat();save();IMPLAST={add:add,dup:dup,fx:res.k.fx,st:res.k.st,bad:res.k.bad,fix:fix1,anc:anc?ac.id:0};return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+(fix1?', виправлено раніше імпортованих: '+fix1:'')+(anc?'. Залишок рахунку звірено з випискою: '+fm(bal(ac),ac.cur):'')+'. Нові операції чекають в «Огляді операцій».'}
 // Якщо у виписці є колонка залишку — підганяємо початковий залишок рахунку, щоб баланс збігся з банком
 function impAnchor(L,ac){var B=L.filter(function(x){return isFinite(x.bl)&&(!x.cur||x.cur===ac.cur)});if(!B.length)return 0;var asc=B[0].d<=B[B.length-1].d,last=B[0];
 B.forEach(function(x){if(x.d>last.d||(x.d===last.d&&asc))last=x});var D=last.d,b=Math.round(last.bl*100),s=0;
 live().forEach(function(t){if(t.d>D)return;if(t.acc===ac.id){if(t.t==='exp'||t.t==='tr')s-=t.a;else if(t.t==='in'||t.t==='adj')s+=t.a}if(t.t==='tr'&&t.to===ac.id)s+=t.toa});ac.open=b-s;return 1}
+// Підтвердження після імпорту: вікно імпорту закривається, показуємо підсумок
+function impDone(T,n,sk,an){var pn=pending().length,row=function(l,v,c){return v?'<div class="t"><span>'+l+'</span><span'+(c?' class="'+c+'"':'')+'>'+v+'</span></div>':''};
+open('<div class="impok"><div class="okc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>'+(T.add?'Імпорт завершено':'Нових операцій немає')+'</h3><div class="mut">'+(n>1?'Файлів: '+n+(sk?', пропущено: '+sk:''):(T.add?'Виписку додано.':'Усе з цього файлу вже є в програмі.'))+'</div></div>'+
+'<div class="card impst">'+row('Додано операцій',T.add,'in')+row('Вже були, пропущено',T.dup)+row('Виправлено старих записів',T.fix)+row('Обміни валют, пропущено',T.fx)+row('Скасовані, пропущено',T.st)+row('Незрозумілі рядки',T.bad)+
+(an||[]).map(function(id){var a=accOf(+id);return row('Залишок «'+esc(a.n)+'»',fm(bal(a),a.cur))}).join('')+'</div>'+
+(pn&&T.add?'<button class="btn" data-a="review">Перевірити нові операції ('+pn+')</button><button class="btn s2" data-a="x">Готово</button>':'<button class="btn" data-a="x">Готово</button>'))}
 function importCsv(txt,accId){var R=textRows(txt),mp=impDetect(R);if(!mp)return 'Не знайшов колонки «дата» і «сума». Перевір, що це виписка у форматі CSV.';return importRows(R,mp,accId)}
 
 // Вікно імпорту з попереднім переглядом і вибором колонок
@@ -1279,10 +1300,10 @@ p.then(function(){impShow();if(errs.length)$('cvr').textContent=errs.join(' ')})
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
 if(a==='csvi'){e.stopImmediatePropagation();e.stopPropagation();impSheet()}
 else if(a==='imrm'){IMPS.splice(+b.dataset.v,1);impShow()}
-else if(a==='impgo'&&IMPS.length>1){var T={add:0,dup:0,fx:0,st:0,bad:0},n=0,sk=0;IMPS.forEach(function(x){var mp=x.mp;if(!x.ok||mp.d<0||(mp.a<0&&mp.o<0&&mp.i<0)){sk++;return}importRows(x.R,mp,x.acc||+val('cva'));n++;Object.keys(T).forEach(function(k){T[k]+=IMPLAST[k]||0})});
-$('cvr').textContent='Файлів імпортовано: '+n+(sk?', пропущено: '+sk:'')+'. Додано '+T.add+', дублів пропущено '+T.dup+(T.fx?', обмінів валют пропущено '+T.fx:'')+(T.st?', скасованих пропущено '+T.st:'')+(T.bad?', незрозумілих рядків '+T.bad:'')+'. Нові операції чекають в «Огляді операцій».';render()}
+else if(a==='impgo'&&IMPS.length>1){var T={add:0,dup:0,fx:0,st:0,bad:0,fix:0},n=0,sk=0,an={};IMPS.forEach(function(x){var mp=x.mp;if(!x.ok||mp.d<0||(mp.a<0&&mp.o<0&&mp.i<0)){sk++;return}importRows(x.R,mp,x.acc||+val('cva'));n++;Object.keys(T).forEach(function(k){T[k]+=IMPLAST[k]||0});if(IMPLAST.anc)an[IMPLAST.anc]=1});
+IMPS=[];IMP=null;render();impDone(T,n,sk,Object.keys(an))}
 else if(a==='impgo'){if(!IMP&&val('cv').trim())impSet(textRows(val('cv')),null);if(!IMP){$('cvr').textContent='Спершу вибери файл виписки.';return}
-var mp=IMP.mp;if(mp.d<0||(mp.a<0&&mp.o<0&&mp.i<0)){$('cvr').textContent='Вибери колонки дати і суми.';return}$('cvr').textContent=importRows(IMP.R,mp,+val('cva'));render()}},true);
+var mp=IMP.mp;if(mp.d<0||(mp.a<0&&mp.o<0&&mp.i<0)){$('cvr').textContent='Вибери колонки дати і суми.';return}importRows(IMP.R,mp,+val('cva'));var L1=IMPLAST;IMPS=[];IMP=null;render();impDone(L1,1,0,L1.anc?[L1.anc]:[])}},true);
 document.addEventListener('change',function(e){var t=e.target;if(t.id==='imf'&&t.files&&t.files[0]){var fs=Array.prototype.slice.call(t.files);t.value='';impFiles(fs)}
 else if(t.id&&t.id.indexOf('ima-')===0&&IMPS[+t.dataset.i]){IMPS[+t.dataset.i].acc=+t.value;impMulti()}
 else if(t.id&&t.id.indexOf('im-')===0&&IMP){IMP.mp[t.dataset.k]=+t.value;if(t.dataset.k==='d'){var dm=0,md=0;IMP.R.slice(IMP.mp.h+1).forEach(function(r){var m=String(r[IMP.mp.d]||'').match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-]/);if(m){if(+m[1]>12)dm++;if(+m[2]>12)md++}});IMP.mp.mdy=md>dm}impView()}

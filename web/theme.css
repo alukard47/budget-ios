@@ -245,3 +245,18 @@ box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1
 .bar i.w{background:linear-gradient(90deg,#4a3410,#d9a441);box-shadow:none}
 .bar i.o{background:linear-gradient(90deg,#4C0B14,#b8302b 60%,#E0524C);box-shadow:0 0 8px rgba(224,82,76,.35)}
 .q button[data-a="newdebt"] span,.q button[data-a="newrec"] span,.q button[data-a="newgoal"] span{color:#AEB9CB;text-shadow:none}
+
+/* --- Підтвердження імпорту --- */
+.impok{text-align:center;padding:10px 0 6px}
+.impok h3{margin:14px 0 4px}
+.impok .mut{font-size:14px}
+.okc{width:64px;height:64px;margin:4px auto 0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#eafff3;
+background:radial-gradient(circle at 35% 28%,#6fd3a0,#2f8a5a 70%);box-shadow:0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45),0 0 0 4px #0a0d12,0 0 0 5px rgba(255,255,255,.06);
+animation:okp .5s var(--spring) both}
+.okc svg{width:32px;height:32px}
+@keyframes okp{from{transform:scale(.4);opacity:0}}
+.impst{margin:16px 0 12px;padding:4px 16px}
+.impst .t{padding:11px 0;font-size:14px;border-bottom:1px solid rgba(0,0,0,.5);box-shadow:0 1px 0 rgba(255,255,255,.03)}
+.impst .t:last-child{border:0;box-shadow:none}
+.impst .t span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.impst .t span.in{color:var(--in)}
