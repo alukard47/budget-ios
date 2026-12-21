@@ -260,3 +260,11 @@ animation:okp .5s var(--spring) both}
 .impst .t:last-child{border:0;box-shadow:none}
 .impst .t span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
 .impst .t span.in{color:var(--in)}
+
+/* --- Огляд операцій: кнопка «Підтвердити все» вгорі й завжди під рукою --- */
+.rvtop{position:sticky;top:-21px;z-index:5;margin:4px -6px 0;padding:16px 6px 12px;
+background:linear-gradient(180deg,#1f242d 72%,rgba(31,36,45,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rvtop .btn{margin-top:0}
+.rv .t{gap:12px}
+.rv .t span:first-child{min-width:0;overflow-wrap:anywhere}
+.rv .t span:last-child{flex:none;white-space:nowrap}

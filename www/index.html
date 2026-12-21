@@ -449,6 +449,14 @@ animation:okp .5s var(--spring) both}
 .impst .t:last-child{border:0;box-shadow:none}
 .impst .t span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
 .impst .t span.in{color:var(--in)}
+
+/* --- Огляд операцій: кнопка «Підтвердити все» вгорі й завжди під рукою --- */
+.rvtop{position:sticky;top:-21px;z-index:5;margin:4px -6px 0;padding:16px 6px 12px;
+background:linear-gradient(180deg,#1f242d 72%,rgba(31,36,45,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rvtop .btn{margin-top:0}
+.rv .t{gap:12px}
+.rv .t span:first-child{min-width:0;overflow-wrap:anywhere}
+.rv .t span:last-child{flex:none;white-space:nowrap}
 </style></head>
 <body>
 <main id="m"></main>
@@ -545,9 +553,10 @@ save();return 'Додано '+add+', дублів пропущено '+dup+', н
 function pending(){return live().filter(function(t){return t.rv===0}).sort(function(a,b){return a.d<b.d?1:-1})}
 function reviewSheet(msg){var L=pending();
 var h='<h3>Огляд операцій</h3><div class="mut" style="font-size:14px">Перевір категорії й підтверди. Кожна твоя правка запамʼятовується: наступного разу такі операції розкладуться самі.</div>';
+if(L.length)h+='<div class="rvtop"><button class="btn" data-a="rvall">Підтвердити все ('+L.length+')</button></div>';
 h+='<div class="card" style="margin-top:12px">'+(L.map(function(t){var a=accOf(t.acc);return '<div class="rv" id="rv'+t.id+'"><div class="t"><span>'+esc(t.n||t.c)+'</span><span class="'+(t.t==='in'?'in':'out')+'">'+(t.t==='in'?'+':'−')+fm(t.a,a.cur)+'</span></div><div class="mut" style="font-size:13px">'+t.d.slice(8)+'.'+t.d.slice(5,7)+', '+esc(a.n)+'</div>'+
 (t.t==='exp'?'<div class="r"><select data-rc="'+t.id+'" aria-label="Категорія">'+S.cats.map(function(c){return '<option'+(c.n===t.c?' selected':'')+'>'+esc(c.n)+'</option>'}).join('')+'</select><button class="ib ok" data-a="rvok" data-v="'+t.id+'" aria-label="Підтвердити">✓</button></div>':'<div class="r"><span class="mut" style="flex:1">'+esc(t.c)+'</span><button class="ib ok" data-a="rvok" data-v="'+t.id+'" aria-label="Підтвердити">✓</button></div>')+'</div>'}).join('')||'<div class="empty">Все перевірено. Гарна робота!</div>')+'</div>';
-if(L.length){h+='<button class="btn" data-a="rvall">Підтвердити все ('+L.length+')</button>';
+if(L.length){
 if(SAMPLE&&SAMPLE.json&&L.some(function(t){return t.t==='exp'&&t.c===other()}))h+='<button class="btn s2" id="aib" data-a="ai">Розкласти «'+esc(other())+'» з AI</button><div class="cs">AI отримає лише описи й суми цих операцій.</div>'}
 h+='<div class="cs" id="aim">'+esc(msg||'')+'</div><button class="btn s2" data-a="x">Закрити</button>';open(h)}
 function aiSort(){var L=pending().filter(function(t){return t.t==='exp'&&t.c===other()}).slice(0,60);if(!L.length||!SAMPLE)return;var names=S.cats.map(function(c){return c.n});
