@@ -50,11 +50,16 @@ jobs:
           cp -R build/App.xcarchive/Products/Applications/App.app Payload/
           ls Payload/App.app/PlugIns
           zip -qry Budget.ipa Payload
+          # Версія без віджета: для Scarlet і корпоративних сертифікатів, які не підписують розширення
+          rm -rf Payload/App.app/PlugIns
+          zip -qry Budget-NoWidget.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
           name: Budget-ipa
-          path: Budget.ipa
+          path: |
+            Budget.ipa
+            Budget-NoWidget.ipa
           retention-days: 30
 
       - name: Реліз «Остання версія» з Budget.ipa
@@ -62,5 +67,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest Budget.ipa --title "Бюджет — остання версія" \
-            --notes "Збірка ${GITHUB_SHA::7}. Завантаж Budget.ipa і відкрий його в ESign, Scarlet, Sideloadly або AltStore." --latest
+          gh release create latest Budget.ipa Budget-NoWidget.ipa --title "Бюджет — остання версія" \
+            --notes "Збірка ${GITHUB_SHA::7}. Budget.ipa: з віджетом (Sideloadly, AltStore, ESign). Budget-NoWidget.ipa: без віджета, якщо Budget.ipa не встановлюється (Scarlet)." --latest
