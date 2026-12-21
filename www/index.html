@@ -499,6 +499,10 @@ button.big.bw:active{transform:scale(.98)}
 .nw.nr span{display:inline-flex;align-items:center;gap:2px}
 .nw.nr b.out{color:var(--out)}.nw.nr b.in{color:var(--in)}
 .nsub{font-size:13px;margin-top:4px}
+
+/* --- Перемикач місяців: стрілки ближче до назви, по центру --- */
+.nav{justify-content:center;gap:14px}
+.nav b{min-width:170px;text-align:center}
 </style></head>
 <body>
 <main id="m"></main>
@@ -888,7 +892,7 @@ function backupJson(){return JSON.stringify(S)}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]'),t=e.target;
 if(t===$('sh')){shut();return}
 if(!b)return;var a=b.dataset.a,v=b.dataset.v;
-if(a==='tab'){goTab(v);render();window.scrollTo(0,0);if(v==='pf')autoPrices()}
+if(a==='tab'){if(v==='home')M=iso().slice(0,7);goTab(v);render();window.scrollTo(0,0);if(v==='pf')autoPrices()}
 else if(a==='go'){var gp=v.split('|');shut();goTab(gp[0]);if(gp.length>1){TF=gp[1];Q=gp[2]||''}render();window.scrollTo(0,0);if(tab==='pf')autoPrices()}
 else if(a==='gom'){M=v;TF='';Q='';goTab('tx');render();window.scrollTo(0,0)}
 else if(a==='mo'){$('m').style.setProperty('--dx',(+v>0?24:-24)+'px');ANIM=1;M=addM(M,+v);render()}

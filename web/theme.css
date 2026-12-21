@@ -310,3 +310,7 @@ button.big.bw:active{transform:scale(.98)}
 .nw.nr span{display:inline-flex;align-items:center;gap:2px}
 .nw.nr b.out{color:var(--out)}.nw.nr b.in{color:var(--in)}
 .nsub{font-size:13px;margin-top:4px}
+
+/* --- Перемикач місяців: стрілки ближче до назви, по центру --- */
+.nav{justify-content:center;gap:14px}
+.nav b{min-width:170px;text-align:center}
