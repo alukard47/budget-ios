@@ -491,9 +491,13 @@ S.rec.forEach(function(r){if(!r.last)r.last=now.slice(0,7);
 for(var g=0;g<60;g++){var nx=addM(r.last,1),date=nx+'-'+pad(Math.min(28,r.day||1));
 if(date>now)break;S.tx.push({id:uid()+(RK++),d:date,t:r.t,a:r.a,acc:r.acc,c:r.c,n:r.n,rec:r.id,r:snap(accOf(r.acc).cur),rv:0});r.last=nx;ch=1}});
 if(ch)save(1)}
-function recRows(){var tot=0;var h=S.rec.map(function(r,i){var c=accOf(r.acc).cur;if(r.t==='exp')tot+=eur(r.a,c);
-return '<button class="it" data-a="rec" data-v="'+i+'"><div class="t"><span>'+esc(r.n)+'</span><span>'+(r.t==='in'?'+':'−')+fm(r.a,c)+'</span></div><div class="mut" style="font-size:13px;margin-top:4px">щомісяця, '+(r.day||1)+'-го числа</div></button>'}).join('')||'<div class="empty">Немає. Додай оренду, підписки, кредит.</div>';
-return h+(tot?'<div class="it mut">Витрати на місяць: '+fmD(tot)+', на рік: '+fmD(tot*12)+'</div>':'')}
+function recRows(){var L=S.rec.map(function(r,i){var c=accOf(r.acc).cur;return{r:r,i:i,c:c,e:eur(r.a,c)}}),te=0,ti=0;
+L.forEach(function(x){if(x.r.t==='exp')te+=x.e;else ti+=x.e});
+L.sort(function(a,b){return (a.r.t==='exp'?0:1)-(b.r.t==='exp'?0:1)||b.e-a.e});
+var h=L.map(function(x){var r=x.r,tot=r.t==='exp'?te:ti,pc=tot?Math.round(x.e/tot*100):0;
+return '<button class="it" data-a="rec" data-v="'+x.i+'"><div class="t"><span>'+esc(r.n)+'</span><span>'+(r.t==='in'?'+':'−')+fm(r.a,x.c)+'</span></div><div class="t mut" style="font-size:13px;margin-top:4px"><span>щомісяця, '+(r.day||1)+'-го числа'+(r.t==='in'?', дохід':'')+'</span><span>'+pc+'%</span></div><div class="bar" style="margin-top:8px"><i style="width:'+Math.max(2,pc)+'%"></i></div></button>'}).join('')||'<div class="empty">Немає. Додай оренду, підписки, кредит.</div>';
+var inc=ti||stats().i;
+return h+(te?'<div class="it mut">Витрати на місяць: '+fmD(te)+(inc?' ('+Math.round(te/inc*100)+'% доходу)':'')+', на рік: '+fmD(te*12)+'</div>':'')}
 function chart(){var ms=[];for(var k=5;k>=0;k--)ms.push(addM(M,-k));
 var data=ms.map(function(m){var s=stats(m);return{m:m,i:s.i,e:s.e}});
 var mx=Math.max.apply(null,data.map(function(x){return Math.max(x.i,x.e)}).concat([0]));if(!mx)return '';
