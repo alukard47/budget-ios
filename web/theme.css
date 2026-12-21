@@ -222,3 +222,26 @@ box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -
 .q button[data-v="in"] span{color:var(--in);text-shadow:0 0 8px rgba(70,185,124,.35)}
 .q button[data-v="exp"] span{color:var(--out);text-shadow:0 0 8px rgba(224,82,76,.35)}
 .q button[data-v="tr"] span{color:#AEB9CB;text-shadow:none}
+
+/* --- План: диск структури витрат --- */
+.dnc{display:flex;gap:16px;align-items:center;padding:18px 16px}
+.dnw{position:relative;flex:none;width:138px;height:138px;border-radius:50%;cursor:pointer;
+background:radial-gradient(circle,#11151b 0 52%,transparent 53%),repeating-conic-gradient(rgba(255,255,255,.06) 0 2deg,transparent 2deg 6deg),radial-gradient(circle,#1b2029 60%,#0b0e13 72%);
+box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(0,0,0,.6)}
+.dnw .dn{position:absolute;inset:4px;width:130px;height:130px;filter:drop-shadow(0 0 6px rgba(253,0,2,.18))}
+.dnm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.dnm small{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
+.dnm b{font-size:12.5px;font-weight:500;letter-spacing:-.02em;margin-top:3px;max-width:76px;line-height:1.2}
+.dnl{flex:1;min-width:0;font-size:14px}
+.dnl .t{margin:2px 0;padding:4px 0;cursor:pointer}
+.dnl .t span:first-child{display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dnl i{flex:none;display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:9px;box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.dnx{font-size:12px;margin-top:2px}
+
+/* --- План: рядки категорій --- */
+.cl{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--mute)}
+.cl span{color:#7f8896;font-variant-numeric:tabular-nums}
+.cl.ov{color:var(--out)}.cl.ov span{color:var(--out)}
+.bar i.w{background:linear-gradient(90deg,#4a3410,#d9a441);box-shadow:none}
+.bar i.o{background:linear-gradient(90deg,#4C0B14,#b8302b 60%,#E0524C);box-shadow:0 0 8px rgba(224,82,76,.35)}
+.q button[data-a="newdebt"] span,.q button[data-a="newrec"] span,.q button[data-a="newgoal"] span{color:#AEB9CB;text-shadow:none}
