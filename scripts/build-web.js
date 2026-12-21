@@ -23,7 +23,7 @@ function cut(start, end, to) {
 h = h.replace(/<link rel="artifact-thumbnail"[^>]*>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/g, '');
 if (WEB) {
   rep('<meta name="theme-color" content="#101319">', '<meta name="theme-color" content="#101319"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Бюджет"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">');
-  rep('<script src="catalog.js"></script>', '<script src="native.js"></script><script src="catalog.js"></script><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>');
+  rep('<script src="catalog.js"></script>', '<script src="native.js"></script><script src="catalog.js"></script><script>if("serviceWorker" in navigator){var HADSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(HADSW)location.reload()});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})});document.addEventListener("visibilitychange",function(){if(!document.hidden)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()})})}</script>');
 } else {
   rep('<script src="catalog.js"></script>', '<script src="vendor/capacitor.js"></script><script src="native.js"></script><script src="catalog.js"></script>');
 }
