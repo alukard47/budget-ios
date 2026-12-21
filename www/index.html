@@ -189,7 +189,7 @@ main.enter .lg{animation:pop .5s cubic-bezier(.34,1.56,.64,1) .15s both}
 </style>
 <style>html,body{overflow-x:hidden}#m{overflow-x:clip}.nav b{text-transform:none}</style><style>/* ===== PERSONAL FINANCE PRO — Design System v1.0 (Red / Maximum 3D) ===== */
 :root{--bg:#101319;--card:#1E242D;--elev:#252B36;--burg:#4C0B14;--slate:#474F61;--steel:#7A8CA9;--ink:#F5F6F8;--mute:#A1A8B4;
---acc:#B30715;--acc2:#FD0002;--in:#20D879;--out:#ECEEF2;--warn:#FFB547;--well:#090b10;
+--acc:#B30715;--acc2:#FD0002;--in:#46B97C;--out:#E0524C;--warn:#FFB547;--well:#090b10;
 --metal:linear-gradient(180deg,#f4f6f9 0%,#d4d9e0 38%,#a9b1bd 62%,#858e9c 100%);
 --raise:linear-gradient(180deg,#2c333f 0%,#20262f 55%,#191d25 100%);
 --lit:linear-gradient(180deg,#ff4a3f 0%,#fd0002 45%,#c4040f 100%);
@@ -229,7 +229,7 @@ background:linear-gradient(180deg,#ffffff 0%,#eef0f4 45%,#a9b0bc 100%);-webkit-b
 box-shadow:inset 0 4px 10px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 rgba(255,255,255,.07)}
 .two small{font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--steel)}
 .two b{font-size:21px;font-weight:400;letter-spacing:-.02em;margin-top:2px}
-.in{color:var(--in)}.two b.in{text-shadow:0 0 18px rgba(32,216,121,.35)}
+.in{color:var(--in)}.two b.in,.two b.out{text-shadow:none}
 .out{color:var(--out)}
 .nw{padding:12px 2px 2px!important;border-top:1px solid rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);margin-top:14px}
 .nw b{font-weight:500;letter-spacing:-.01em}
@@ -276,7 +276,7 @@ box-shadow:inset 0 3px 7px rgba(0,0,0,1),0 0 0 2px #161a21,0 1px 0 3px rgba(255,
 background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),var(--metal);box-shadow:0 3px 6px rgba(0,0,0,.8),inset 0 1px 0 #fff}
 .bar i.w{background:linear-gradient(90deg,#5a3a08,#FFB547);box-shadow:0 0 12px rgba(255,181,71,.5)}
 .bar i.o{background:linear-gradient(90deg,#4C0B14,#B30715 50%,#FD0002);box-shadow:0 0 14px rgba(253,0,2,.75)}
-.bar i.g{background:linear-gradient(90deg,#0e5a37,#20D879);box-shadow:0 0 12px rgba(32,216,121,.5)}
+.bar i.g{background:linear-gradient(90deg,#1f5c3d,#46B97C);box-shadow:none}
 .al{height:12px;border-radius:6px;background:#05070a;box-shadow:inset 0 3px 5px #000,0 1px 0 rgba(255,255,255,.06)}
 
 /* Круговий регулятор прогресу */
@@ -395,6 +395,18 @@ box-shadow:0 6px 12px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.7),0 0 18px rgba(253,
 html::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;pointer-events:none;
 background:linear-gradient(180deg,rgba(12,15,20,.92),rgba(12,15,20,.6) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .mt .mh span{display:inline-flex;align-items:center;gap:2px}
+
+/* --- Монета валюти замість літери в логотипі рахунку --- */
+.lg.cy{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;
+color:#2a303a;text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.25);
+background:radial-gradient(circle at 50% 50%,transparent 62%,rgba(0,0,0,.25) 63%,transparent 66%),radial-gradient(circle at 35% 28%,#ffffff,#d5dbe4 38%,#9aa4b3 75%,#6b7484);
+box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.5)}
+.lg.cy::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.22) 0 3deg,transparent 3deg 8deg);
+-webkit-mask:radial-gradient(circle,transparent 80%,#000 82%);mask:radial-gradient(circle,transparent 80%,#000 82%)}
+
+/* --- Доходи й витрати: спокійні зелений і червоний, без неону --- */
+.pi{background:linear-gradient(180deg,#5cc98f,#2f8a5a)!important;box-shadow:none!important}
+.po{background:linear-gradient(180deg,#e8675f,#a83530)!important;box-shadow:none!important}
 </style></head>
 <body>
 <main id="m"></main>
@@ -538,9 +550,11 @@ function lgHtml(lg,cls){cls=cls||'';var L=window.LOGOS||{};if(!lg)lg='m:?:#3A455
 if(k==='c:'&&L[lg])return '<img class="lg '+cls+'" alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(L[lg])+'">';
 if(k==='s:'&&L[lg]){var h=L[lg].h||'000000',li=lumi(h)>.6;return '<span class="lg '+cls+'" style="background:'+(li?'#'+h:'#fff')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(li?'#111':'#'+h)+'" d="'+L[lg].p+'"/></svg></span>'}
 if(k==='b:')return '<span class="lg gl '+cls+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(GL[lg.slice(2)]||GL.case)+'"/></svg></span>';
+if(k==='y:'){var y=lg.slice(2);return '<span class="lg cy '+cls+'" style="font-size:'+(y.length>2?11:y.length>1?14:19)+'px" aria-hidden="true">'+esc(y)+'</span>'}
 var p=lg.split(':'),t=p[1]||'?',bg=p[2]||'#3A4556',fg=p[3]||'#fff';
 return '<span class="lg mn '+cls+'" style="background:'+esc(bg)+';color:'+esc(fg)+';font-size:'+(t.length>3?10:t.length>2?11:14)+'px">'+esc(t)+'</span>'}
-function accLg(a){return a.lg||'m:'+(a.n||'?').slice(0,1).toUpperCase().replace(':','')+':'+hcol(a.n||'')}
+var CSYM={EUR:'€',USD:'$',GBP:'£',UAH:'₴',PLN:'zł',CZK:'Kč',CHF:'₣',JPY:'¥',CNY:'¥',TRY:'₺',INR:'₹',KRW:'₩',ILS:'₪',RUB:'₽',SEK:'kr',NOK:'kr',DKK:'kr',HUF:'Ft',RON:'lei',BGN:'лв',CAD:'$',AUD:'$',BTC:'₿',ETH:'Ξ'};
+function accLg(a){return a.lg&&/^[cs]:/.test(a.lg)&&(window.LOGOS||{})[a.lg]?a.lg:'y:'+(CSYM[a.cur]||a.cur||'¤')}
 
 /* ---------- банки ---------- */
 var BL=[],CURB=null;
@@ -1357,7 +1371,7 @@ function resetSheet(){var pin=!!S.pin;open('<h3>Скинути все</h3><div c
 (S.mono?'<label class="chk"><input type="checkbox" id="rsm" checked> Також видалити токен monobank з телефону</label>':'')+
 '<div class="cs" id="rse" style="color:var(--acc2)"></div><button class="btn" data-a="rsgo">Скинути все</button><button class="btn s2" data-a="x">Скасувати</button>')}
 function resetDo(){var mono=$('rsm')&&$('rsm').checked;try{localStorage.setItem('budget-v2-undo',JSON.stringify(S))}catch(e){}
-if(mono&&window.NAT&&NAT.secret)NAT.secret.del('mono');S=def();fix();save();RST.bad=0;
+if(mono&&window.NAT&&NAT.secret)NAT.secret.del('mono');S=def();S.cats.forEach(function(c){c.l=0});fix();save();RST.bad=0;
 open('<h3>Готово</h3><div class="card note">Усе скинуто. Програма як нова.</div><button class="btn s2" data-a="rsundo">Ой, повернути все назад</button><button class="btn" data-a="x">Почати з нуля</button>');render()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
 if(a==='reset'){resetSheet()}

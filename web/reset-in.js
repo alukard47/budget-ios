@@ -7,7 +7,7 @@ function resetSheet(){var pin=!!S.pin;open('<h3>Скинути все</h3><div c
 (S.mono?'<label class="chk"><input type="checkbox" id="rsm" checked> Також видалити токен monobank з телефону</label>':'')+
 '<div class="cs" id="rse" style="color:var(--acc2)"></div><button class="btn" data-a="rsgo">Скинути все</button><button class="btn s2" data-a="x">Скасувати</button>')}
 function resetDo(){var mono=$('rsm')&&$('rsm').checked;try{localStorage.setItem('budget-v2-undo',JSON.stringify(S))}catch(e){}
-if(mono&&window.NAT&&NAT.secret)NAT.secret.del('mono');S=def();fix();save();RST.bad=0;
+if(mono&&window.NAT&&NAT.secret)NAT.secret.del('mono');S=def();S.cats.forEach(function(c){c.l=0});fix();save();RST.bad=0;
 open('<h3>Готово</h3><div class="card note">Усе скинуто. Програма як нова.</div><button class="btn s2" data-a="rsundo">Ой, повернути все назад</button><button class="btn" data-a="x">Почати з нуля</button>');render()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
 if(a==='reset'){resetSheet()}

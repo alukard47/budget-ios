@@ -340,9 +340,11 @@ function lgHtml(lg,cls){cls=cls||'';var L=window.LOGOS||{};if(!lg)lg='m:?:#3A455
 if(k==='c:'&&L[lg])return '<img class="lg '+cls+'" alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(L[lg])+'">';
 if(k==='s:'&&L[lg]){var h=L[lg].h||'000000',li=lumi(h)>.6;return '<span class="lg '+cls+'" style="background:'+(li?'#'+h:'#fff')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(li?'#111':'#'+h)+'" d="'+L[lg].p+'"/></svg></span>'}
 if(k==='b:')return '<span class="lg gl '+cls+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(GL[lg.slice(2)]||GL.case)+'"/></svg></span>';
+if(k==='y:'){var y=lg.slice(2);return '<span class="lg cy '+cls+'" style="font-size:'+(y.length>2?11:y.length>1?14:19)+'px" aria-hidden="true">'+esc(y)+'</span>'}
 var p=lg.split(':'),t=p[1]||'?',bg=p[2]||'#3A4556',fg=p[3]||'#fff';
 return '<span class="lg mn '+cls+'" style="background:'+esc(bg)+';color:'+esc(fg)+';font-size:'+(t.length>3?10:t.length>2?11:14)+'px">'+esc(t)+'</span>'}
-function accLg(a){return a.lg||'m:'+(a.n||'?').slice(0,1).toUpperCase().replace(':','')+':'+hcol(a.n||'')}
+var CSYM={EUR:'€',USD:'$',GBP:'£',UAH:'₴',PLN:'zł',CZK:'Kč',CHF:'₣',JPY:'¥',CNY:'¥',TRY:'₺',INR:'₹',KRW:'₩',ILS:'₪',RUB:'₽',SEK:'kr',NOK:'kr',DKK:'kr',HUF:'Ft',RON:'lei',BGN:'лв',CAD:'$',AUD:'$',BTC:'₿',ETH:'Ξ'};
+function accLg(a){return a.lg&&/^[cs]:/.test(a.lg)&&(window.LOGOS||{})[a.lg]?a.lg:'y:'+(CSYM[a.cur]||a.cur||'¤')}
 
 /* ---------- банки ---------- */
 var BL=[],CURB=null;
