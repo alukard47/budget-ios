@@ -11,17 +11,17 @@ pf:pf?{t:r(pf.t),pp:Math.round(pf.pp*10)/10,d:r(pf.d)}:null}}catch(e){return nul
 function hm(){return new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}
 
 var MONO={busy:0,msg:'',info:null,it:0};
-var MCC={980:'UAH',978:'EUR',840:'USD',985:'PLN',826:'GBP',203:'CZK',756:'CHF'};
+var MONOCUR={980:'UAH',978:'EUR',840:'USD',985:'PLN',826:'GBP',203:'CZK',756:'CHF'};
 function monoCfg(){if(!S.mono)S.mono={map:{},last:{}};return S.mono}
 function monoMsg(m){MONO.msg=m;if($('mm2'))$('mm2').textContent=m}
 function monoErr(e){return e&&e.code==='rate_limited'?'monobank дозволяє один запит на хвилину. Спробуй трохи пізніше.':e&&e.code==='auth'?'Токен не підходить. Створи новий на api.monobank.ua.':e&&e.code==='net'?'Немає зʼєднання з monobank.':'monobank зараз не відповідає.'}
-function monoName(a){var t={black:'Чорна',white:'Біла',platinum:'Platinum',iron:'Iron',fop:'ФОП',yellow:'Жовта',eAid:'єПідтримка',madeInUkraine:'Зроблено в Україні'}[a.type]||'';return ('monobank '+t+' '+(MCC[a.currencyCode]||'')).replace(/\s+/g,' ').trim()}
+function monoName(a){var t={black:'Чорна',white:'Біла',platinum:'Platinum',iron:'Iron',fop:'ФОП',yellow:'Жовта',eAid:'єПідтримка',madeInUkraine:'Зроблено в Україні'}[a.type]||'';return ('monobank '+t+' '+(MONOCUR[a.currencyCode]||'')).replace(/\s+/g,' ').trim()}
 function monoInfo(tk){if(MONO.info&&Date.now()-MONO.it<65e3)return Promise.resolve(MONO.info);return NAT.mono.info(tk).then(function(j){MONO.info=j;MONO.it=Date.now();return j})}
 function monoSheet(){NAT.secret.get('mono').then(function(tk){var h='<h3>monobank</h3>';
 if(!tk){open(h+'<div class="mut" style="font-size:14px">Операції з карток підтягуватимуться самі, з категоріями за MCC. Токен лише читає виписку, зберігається '+(NAT.native?'в Keychain цього iPhone':'лише на цьому пристрої')+' і нікуди більше не передається.</div><ol class="mut" style="font-size:14px;padding-left:20px;line-height:1.5"><li>Відкрий у Safari <b style="color:var(--ink)">api.monobank.ua</b>.</li><li>Увійди через застосунок monobank.</li><li>Скопіюй токен і встав його нижче.</li></ol>'+fld('mt','Токен','')+'<button class="btn" data-a="mono-link">Підключити</button><div class="cs" id="mm2"></div><button class="btn s2" data-a="x">Скасувати</button>');return}
 var cfg=monoCfg();open(h+'<div class="mut" style="font-size:14px">Обери для кожної картки, куди записувати операції. Нові операції підтягуються при кожному відкритті програми і чекають у тижневому огляді.</div><div class="card" id="mol" style="margin-top:10px"><div class="empty">Завантажую картки…</div></div><div class="cs" id="mm2">'+esc(MONO.msg||(cfg.at?'Остання синхронізація: '+new Date(cfg.at).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''))+'</div><button class="btn" data-a="mono-sync">Синхронізувати зараз</button><button class="btn s2" data-a="mono-off">Відключити monobank</button><button class="btn s2" data-a="x">Закрити</button>');
-monoInfo(tk).then(function(j){if(!$('mol'))return;var L=(j.accounts||[]).filter(function(a){return MCC[a.currencyCode]});
-$('mol').innerHTML=L.map(function(a){var cur=MCC[a.currencyCode],m=cfg.map[a.id],nm=monoName(a);
+monoInfo(tk).then(function(j){if(!$('mol'))return;var L=(j.accounts||[]).filter(function(a){return MONOCUR[a.currencyCode]});
+$('mol').innerHTML=L.map(function(a){var cur=MONOCUR[a.currencyCode],m=cfg.map[a.id],nm=monoName(a);
 var opts='<option value="">Не імпортувати</option>'+(m?'':'<option value="new">Новий рахунок «'+esc(nm)+'»</option>')+S.acc.filter(function(x){return x.cur===cur}).map(function(x){return '<option value="'+x.id+'"'+(m===x.id?' selected':'')+'>'+esc(x.n)+'</option>'}).join('');
 return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="tx" style="border:0;padding:0 0 8px">'+lgHtml('m:m:#000')+'<div class="m"><div>'+esc(nm)+'</div><div>'+esc((a.maskedPan||[])[0]||'')+'</div></div><div class="s">'+fm(a.balance,cur)+'</div></div><select data-mono="'+esc(a.id)+'" data-cur="'+cur+'" data-nm="'+esc(nm)+'" aria-label="Куди записувати операції '+esc(nm)+'">'+opts+'</select></div>'}).join('')||'<div class="empty">Карток не знайдено.</div>'})
 .catch(function(e){if($('mol'))$('mol').innerHTML='<div class="empty">'+esc(monoErr(e))+'</div>'})})}

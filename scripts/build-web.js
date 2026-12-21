@@ -7,6 +7,7 @@ const WEB = process.argv[2] === 'web';
 const R = p => path.join(__dirname, '..', p);
 let h = fs.readFileSync(R('web/index.html'), 'utf8');
 const ios = fs.readFileSync(R('web/ios-in.js'), 'utf8');
+const rcpt = fs.readFileSync(R('web/receipt-in.js'), 'utf8');
 
 function rep(from, to) {
   const n = h.split(from).length - 1;
@@ -54,7 +55,8 @@ rep('function lock(){if(!S.pin)return;', 'function lockPin(){');
 rep('<button class="btn s2" data-a="csvi">', '<button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">'+(WEB?'Захист':'Face ID і нагадування')+'</button><button class="btn s2" data-a="csvi">');
 
 // 8. Нативний код усередині основного скрипта (бачить S, render, guess…)
-rep('\nrunRec();\nvar HOT=', '\n' + ios + '\nrunRec();\nvar HOT=');
+rep('\nrunRec();\nvar HOT=', '\n' + ios + '\n' + rcpt + '\nrunRec();\nvar HOT=');
+rep('\'<label for="a">Сума</label><input class="amt" id="a" inputmode="decimal" placeholder="0">\'', '(F===\'exp\'?rcptUi():\'\')+\'<label for="a">Сума</label><input class="amt" id="a" inputmode="decimal" placeholder="0">\'');
 
 if (WEB) {
   const O = R('site');
