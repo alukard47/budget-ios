@@ -147,7 +147,14 @@
 
   /* ---------- копія файлом: зберегти і поділитися ---------- */
   function saveFile(o) {
-    if (!FS || !SH) return Promise.reject();
+    if (!FS || !SH) {
+      var type = /\.csv$/.test(o.filename) ? 'text/csv' : 'application/json';
+      var file = typeof File !== 'undefined' ? new File([o.data], o.filename, { type: type }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: o.filename });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o.data], { type: type })); a.download = o.filename;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      return Promise.resolve();
+    }
     return FS.writeFile({ path: o.filename, data: o.data, directory: 'CACHE', encoding: 'utf8' }).then(function (w) {
       return SH.share({ title: o.filename, url: w.uri, dialogTitle: 'Зберегти копію' });
     });
@@ -165,9 +172,9 @@
       statement: function (t, acc, from, to) { return monoGet(t, '/personal/statement/' + acc + '/' + from + '/' + to); }
     },
     secret: {
-      get: function (k) { return BN ? BN.secretGet({ key: k }).then(function (r) { return r.value || ''; }) : Promise.resolve(''); },
-      set: function (k, v) { return BN ? BN.secretSet({ key: k, value: v }) : Promise.reject(); },
-      del: function (k) { return BN ? BN.secretDelete({ key: k }) : Promise.resolve(); }
+      get: function (k) { if (BN) return BN.secretGet({ key: k }).then(function (r) { return r.value || ''; }); try { return Promise.resolve(localStorage.getItem('budget-secret-' + k) || ''); } catch (e) { return Promise.resolve(''); } },
+      set: function (k, v) { if (BN) return BN.secretSet({ key: k, value: v }); try { localStorage.setItem('budget-secret-' + k, v); return Promise.resolve(); } catch (e) { return Promise.reject(e); } },
+      del: function (k) { if (BN) return BN.secretDelete({ key: k }); try { localStorage.removeItem('budget-secret-' + k); } catch (e) {} return Promise.resolve(); }
     },
     bio: {
       available: function () { return BN ? BN.biometryType().then(function (r) { return r.type; }) : Promise.resolve('none'); },
@@ -180,6 +187,7 @@
   };
   function emit(ev, d) { listeners.forEach(function (l) { if (l[0] === ev) try { l[1](d); } catch (e) {} }); }
 
+  if (!isNative) document.addEventListener('visibilitychange', function () { emit(document.hidden ? 'pause' : 'resume'); });
   if (APP) {
     APP.addListener('appStateChange', function (s) { emit(s.isActive ? 'resume' : 'pause'); });
     APP.addListener('appUrlOpen', function (e) {

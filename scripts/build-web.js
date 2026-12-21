@@ -1,7 +1,9 @@
 // Збирає www/ з веб-версії (web/index.html) для iPhone:
 // підміняє можливості Claude (хмара, пошук цін, завантаження) на нативні.
-// Запуск: node scripts/build-web.js
+// Запуск: node scripts/build-web.js        → www/ для програми iPhone
+//         node scripts/build-web.js web    → site/ для онлайн-версії (GitHub Pages)
 const fs = require('fs'), path = require('path');
+const WEB = process.argv[2] === 'web';
 const R = p => path.join(__dirname, '..', p);
 let h = fs.readFileSync(R('web/index.html'), 'utf8');
 const ios = fs.readFileSync(R('web/ios-in.js'), 'utf8');
@@ -19,7 +21,17 @@ function cut(start, end, to) {
 
 // 1. Голова сторінки: без мітки галереї Claude, з нативними скриптами
 h = h.replace(/<link rel="artifact-thumbnail"[^>]*>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/g, '');
-rep('<script src="catalog.js"></script>', '<script src="vendor/capacitor.js"></script><script src="native.js"></script><script src="catalog.js"></script>');
+if (WEB) {
+  rep('<meta name="theme-color" content="#101319">', '<meta name="theme-color" content="#101319"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Бюджет"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">');
+  rep('<script src="catalog.js"></script>', '<script src="native.js"></script><script src="catalog.js"></script><script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>');
+} else {
+  rep('<script src="catalog.js"></script>', '<script src="vendor/capacitor.js"></script><script src="native.js"></script><script src="catalog.js"></script>');
+}
+
+// 1б. Сторінка не ширша за екран (анімація переходу зсувала розкладку), місяць як «Грудень 2026 р.»
+rep('</head>', '<style>html,body{overflow-x:hidden}#m{overflow-x:clip}.nav b{text-transform:none}</style></head>');
+rep("<b>'+d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'})+'</b>", "<b>'+(function(x){return x.charAt(0).toUpperCase()+x.slice(1)})(d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'}))+'</b>");
+rep('Ціни й курси валют знаходить Claude в інтернеті, вони можуть відставати від біржі.', 'Ціни: CoinGecko (крипта), Yahoo Finance (акції), курси валют: open.er-api.com. Можуть відставати від біржі.');
 
 // 2. Ціни і курси: прямі API замість пошуку Claude
 cut('return SAMPLE.limits().then(function(l){', "{webSearch:true})})", 'return NAT.prices(arr)');
@@ -31,21 +43,34 @@ rep('if(SAMPLE&&L.some(', 'if(SAMPLE&&SAMPLE.json&&L.some(');
 rep('try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}', 'var J=JSON.stringify(S);try{localStorage.setItem(KEY,J)}catch(e){}if(window.NAT)NAT.saved(J,widgetSum());');
 
 // 5. Хмара Claude → дані на iPhone
-cut('function cloudInit(){', "}).catch(function(){setCS('err')})}", "function cloudInit(){setCS('off');if(window.NAT){SAMPLE=NAT;DL=NAT;NAT.restoreIfEmpty();if(NAT.native)iosInit()}}");
-h = h.replace(/off:'[^']*'/, "off:'Дані зберігаються на цьому iPhone і потрапляють у його резервну копію iCloud. Для переносу на інший пристрій збережи копію файлом.'");
+cut('function cloudInit(){', "}).catch(function(){setCS('err')})}", "function cloudInit(){setCS('off');if(window.NAT){SAMPLE=NAT;DL=NAT;NAT.restoreIfEmpty();iosInit()}}");
+h = h.replace(/off:'[^']*'/, "off:'"+(WEB?'Дані зберігаються лише на цьому пристрої, у цьому браузері. Регулярно зберігай копію файлом: якщо видалити значок з головного екрана, дані зникнуть.':'Дані зберігаються на цьому iPhone і потрапляють у його резервну копію iCloud. Для переносу на інший пристрій збережи копію файлом.')+"'");
 rep("SAMPLE?'Ринкову ціну не знайдено, вкажи вручну.':'Онлайн-ціна доступна, коли сторінка відкрита в Claude. Вкажи ціну вручну.'", "'Ринкову ціну не знайдено, вкажи вручну.'");
 
 // 6. Блокування: PIN + Face ID
 rep('function lock(){if(!S.pin)return;', 'function lockPin(){');
 
 // 7. Розділ «Ще»: monobank і захист
-rep('<button class="btn s2" data-a="csvi">', '<button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">Face ID і нагадування</button><button class="btn s2" data-a="csvi">');
+rep('<button class="btn s2" data-a="csvi">', '<button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">'+(WEB?'Захист':'Face ID і нагадування')+'</button><button class="btn s2" data-a="csvi">');
 
 // 8. Нативний код усередині основного скрипта (бачить S, render, guess…)
 rep('\nrunRec();\nvar HOT=', '\n' + ios + '\nrunRec();\nvar HOT=');
 
-fs.mkdirSync(R('www/vendor'), { recursive: true });
-fs.writeFileSync(R('www/index.html'), h);
-fs.copyFileSync(R('web/catalog.js'), R('www/catalog.js'));
-fs.copyFileSync(R('node_modules/@capacitor/core/dist/capacitor.js'), R('www/vendor/capacitor.js'));
-console.log('www/ зібрано: ' + (h.length / 1024).toFixed(0) + ' КБ');
+if (WEB) {
+  const O = R('site');
+  fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true });
+  fs.writeFileSync(path.join(O, 'index.html'), h);
+  for (const f of ['catalog.js']) fs.copyFileSync(R('web/' + f), path.join(O, f));
+  fs.copyFileSync(R('www/native.js'), path.join(O, 'native.js'));
+  for (const f of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) fs.copyFileSync(R('web/pwa/' + f), path.join(O, f));
+  const ver = require('crypto').createHash('sha1').update(h + fs.readFileSync(R('www/native.js')) + fs.readFileSync(R('web/catalog.js'))).digest('hex').slice(0, 10);
+  fs.writeFileSync(path.join(O, 'sw.js'), fs.readFileSync(R('web/pwa/sw.js'), 'utf8').replace('__VER__', ver));
+  fs.writeFileSync(path.join(O, '.nojekyll'), '');
+  console.log('site/ зібрано: ' + (h.length / 1024).toFixed(0) + ' КБ, версія ' + ver);
+} else {
+  fs.mkdirSync(R('www/vendor'), { recursive: true });
+  fs.writeFileSync(R('www/index.html'), h);
+  fs.copyFileSync(R('web/catalog.js'), R('www/catalog.js'));
+  fs.copyFileSync(R('node_modules/@capacitor/core/dist/capacitor.js'), R('www/vendor/capacitor.js'));
+  console.log('www/ зібрано: ' + (h.length / 1024).toFixed(0) + ' КБ');
+}

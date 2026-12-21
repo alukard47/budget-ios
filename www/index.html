@@ -179,7 +179,7 @@ main.enter .lg{animation:pop .5s cubic-bezier(.34,1.56,.64,1) .15s both}
 @keyframes ind{from{width:0;margin-left:0;opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-</head>
+<style>html,body{overflow-x:hidden}#m{overflow-x:clip}.nav b{text-transform:none}</style></head>
 <body>
 <main id="m"></main>
 <div class="tabs"><div>
@@ -307,7 +307,7 @@ if(!keys.length)return;BUSY=true;var i=0;(function next(){if(i>=keys.length){BUS
 DB.doc('data/users/'+UID+'/'+k).set(d).then(function(){LW[k]=j;if(k!=='core')LW.core=LW.core;next()}).catch(function(){BUSY=false;setCS('err')})})()}
 function applyCloud(c){var s=JSON.parse(JSON.stringify(c.core.s));s.tx=[];Object.keys(c.ms).forEach(function(k){s.tx=s.tx.concat(JSON.parse(JSON.stringify(c.ms[k])))});s.ts=c.core.ts;S=s;fix();save(1);
 LW={core:JSON.stringify(c.core.s)};Object.keys(c.ms).forEach(function(k){LW[k]=JSON.stringify(c.ms[k])});CL=null;setCS('ok');render()}
-function cloudInit(){setCS('off');if(window.NAT){SAMPLE=NAT;DL=NAT;NAT.restoreIfEmpty();if(NAT.native)iosInit()}}
+function cloudInit(){setCS('off');if(window.NAT){SAMPLE=NAT;DL=NAT;NAT.restoreIfEmpty();iosInit()}}
 function cloudLine(){var t=CST?new Date(CST).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'';
 return {init:'Хмарна копія: підключаюсь…',ok:'Хмарна копія увімкнена, синхронізовано о '+t+'. Дані бачиш лише ти, на будь-якому пристрої.',err:'Хмарна копія тимчасово недоступна. Дані збережено на цьому пристрої.',off:'Дані зберігаються на цьому iPhone і потрапляють у його резервну копію iCloud. Для переносу на інший пристрій збережи копію файлом.',newer:'У хмарі є новіша копія з іншого пристрою.'}[CS]||''}
 
@@ -368,7 +368,7 @@ h+='<div class="rf"><button data-a="prf"'+(PBUSY?' disabled':'')+'>↻ Онов�
 h+='<div class="seg" style="margin-top:14px">'+[['all','Усе']].concat(KINDS).map(function(k){return '<button data-a="pk" data-v="'+k[0]+'" class="'+(PK===k[0]?'on':'')+'">'+k[1]+'</button>'}).join('')+'</div>';
 h+='<div class="card">'+(L.map(posRow).join('')||'<div class="empty">Тут поки порожньо.</div>')+'</div><button class="btn" data-a="newpos" data-v="'+(PK==='all'?'':PK)+'">Додати актив</button>';
 if(S.psrc&&S.psrc.length)h+='<div class="cs src">Джерела цін: '+S.psrc.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u.replace(/^https:\/\/(www\.)?/,'').split('/')[0])+'</a>'}).join('')+'</div>';
-h+='<p class="mut" style="font-size:13px">Ціни й курси валют знаходить Claude в інтернеті, вони можуть відставати від біржі. Це не інвестиційна порада. Логотипи: cryptocurrency-icons і Simple Icons; торгові марки належать власникам.</p>';
+h+='<p class="mut" style="font-size:13px">Ціни: CoinGecko (крипта), Yahoo Finance (акції), курси валют: open.er-api.com. Можуть відставати від біржі. Це не інвестиційна порада. Логотипи: cryptocurrency-icons і Simple Icons; торгові марки належать власникам.</p>';
 return h}
 function pickItems(){var C=window.CATALOG||[];if(PKK==='biz')return BIZ.map(function(b){return{k:'biz',n:b[0],lg:'b:'+b[1]}});
 if(PKK==='other')return C.filter(function(x){return x.k==='other'}).concat(MAN.map(function(m){return{k:'other',n:m[0],lg:'b:'+m[1],rate:m[2]}}));
@@ -487,7 +487,7 @@ function chart(){var ms=[];for(var k=5;k>=0;k--)ms.push(addM(M,-k));
 var data=ms.map(function(m){var s=stats(m);return{m:m,i:s.i,e:s.e}});
 var mx=Math.max.apply(null,data.map(function(x){return Math.max(x.i,x.e)}).concat([0]));if(!mx)return '';
 return '<div class="ch">'+data.map(function(x){return '<button class="cc" data-a="gom" data-v="'+x.m+'" aria-label="Операції за місяць"><div class="bb"><i class="pi" style="height:'+x.i/mx*100+'%"></i><i class="po" style="height:'+x.e/mx*100+'%"></i></div><span>'+new Date(+x.m.slice(0,4),+x.m.slice(5,7)-1,1).toLocaleDateString('uk-UA',{month:'short'})+'</span></button>'}).join('')+'</div><div class="mut" style="font-size:13px;padding:0 14px 12px">Зелений — доходи, червоний — витрати</div>'}
-function nav(){var d=new Date(+M.slice(0,4),+M.slice(5,7)-1,1);return '<div class="nav"><button class="ib" data-a="mo" data-v="-1" aria-label="Попередній місяць">‹</button><b>'+d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'})+'</b><button class="ib" data-a="mo" data-v="1" aria-label="Наступний місяць">›</button></div>'}
+function nav(){var d=new Date(+M.slice(0,4),+M.slice(5,7)-1,1);return '<div class="nav"><button class="ib" data-a="mo" data-v="-1" aria-label="Попередній місяць">‹</button><b>'+(function(x){return x.charAt(0).toUpperCase()+x.slice(1)})(d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'}))+'</b><button class="ib" data-a="mo" data-v="1" aria-label="Наступний місяць">›</button></div>'}
 function row(t){var a=accOf(t.acc),ad=t.t==='adj',sg=t.t==='in'||(ad&&t.a>0)?'+':t.t==='exp'?'−':'',cl=t.t==='in'||(ad&&t.a>0)?'in':t.t==='exp'||(ad&&t.a<0)?'out':'';
 var ttl=t.t==='tr'?'Переказ: '+esc(a.n)+' → '+esc(accOf(t.to).n):esc(t.n||t.c);
 var sub=t.t==='tr'?(t.n?esc(t.n)+', ':'')+t.d.slice(8)+'.'+t.d.slice(5,7):esc(t.c)+(t.sub?' / '+esc(t.sub):'')+', '+esc(a.n)+', '+t.d.slice(8)+'.'+t.d.slice(5,7)+(t.sh?' · спільна'+(t.who?', '+esc(t.who):''):'')+(t.rv===0?' · не перевірено':'')+(t.tags?' · '+t.tags.split(/[ ,]+/).filter(Boolean).map(function(x){return '#'+esc(x)}).join(' '):'');
@@ -694,7 +694,7 @@ function monoErr(e){return e&&e.code==='rate_limited'?'monobank дозволяє
 function monoName(a){var t={black:'Чорна',white:'Біла',platinum:'Platinum',iron:'Iron',fop:'ФОП',yellow:'Жовта',eAid:'єПідтримка',madeInUkraine:'Зроблено в Україні'}[a.type]||'';return ('monobank '+t+' '+(MCC[a.currencyCode]||'')).replace(/\s+/g,' ').trim()}
 function monoInfo(tk){if(MONO.info&&Date.now()-MONO.it<65e3)return Promise.resolve(MONO.info);return NAT.mono.info(tk).then(function(j){MONO.info=j;MONO.it=Date.now();return j})}
 function monoSheet(){NAT.secret.get('mono').then(function(tk){var h='<h3>monobank</h3>';
-if(!tk){open(h+'<div class="mut" style="font-size:14px">Операції з карток підтягуватимуться самі, з категоріями за MCC. Токен лише читає виписку, зберігається в Keychain цього iPhone і нікуди більше не передається.</div><ol class="mut" style="font-size:14px;padding-left:20px;line-height:1.5"><li>Відкрий у Safari <b style="color:var(--ink)">api.monobank.ua</b>.</li><li>Увійди через застосунок monobank.</li><li>Скопіюй токен і встав його нижче.</li></ol>'+fld('mt','Токен','')+'<button class="btn" data-a="mono-link">Підключити</button><div class="cs" id="mm2"></div><button class="btn s2" data-a="x">Скасувати</button>');return}
+if(!tk){open(h+'<div class="mut" style="font-size:14px">Операції з карток підтягуватимуться самі, з категоріями за MCC. Токен лише читає виписку, зберігається '+(NAT.native?'в Keychain цього iPhone':'лише на цьому пристрої')+' і нікуди більше не передається.</div><ol class="mut" style="font-size:14px;padding-left:20px;line-height:1.5"><li>Відкрий у Safari <b style="color:var(--ink)">api.monobank.ua</b>.</li><li>Увійди через застосунок monobank.</li><li>Скопіюй токен і встав його нижче.</li></ol>'+fld('mt','Токен','')+'<button class="btn" data-a="mono-link">Підключити</button><div class="cs" id="mm2"></div><button class="btn s2" data-a="x">Скасувати</button>');return}
 var cfg=monoCfg();open(h+'<div class="mut" style="font-size:14px">Обери для кожної картки, куди записувати операції. Нові операції підтягуються при кожному відкритті програми і чекають у тижневому огляді.</div><div class="card" id="mol" style="margin-top:10px"><div class="empty">Завантажую картки…</div></div><div class="cs" id="mm2">'+esc(MONO.msg||(cfg.at?'Остання синхронізація: '+new Date(cfg.at).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''))+'</div><button class="btn" data-a="mono-sync">Синхронізувати зараз</button><button class="btn s2" data-a="mono-off">Відключити monobank</button><button class="btn s2" data-a="x">Закрити</button>');
 monoInfo(tk).then(function(j){if(!$('mol'))return;var L=(j.accounts||[]).filter(function(a){return MCC[a.currencyCode]});
 $('mol').innerHTML=L.map(function(a){var cur=MCC[a.currencyCode],m=cfg.map[a.id],nm=monoName(a);
@@ -722,8 +722,8 @@ function monoAuto(){var c=S.mono;if(c&&Object.keys(c.map||{}).length&&Date.now()
 
 function secSheet(){var n=S.ntf||{};NAT.bio.available().then(function(bt){var nm=bt==='touchId'?'Touch ID':bt==='opticId'?'Optic ID':'Face ID';
 var sw=function(a,on,t,d){return '<div class="tx" style="align-items:center"><div class="m"><div>'+t+'</div><div>'+d+'</div></div><button class="sw'+(on?' on':'')+'" data-a="'+a+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+t+'"><i></i></button></div>'};
-open('<h3>Захист і нагадування</h3><div class="card">'+(bt!=='none'?sw('ios-bio',S.bio,nm,'Питати при відкритті програми'):'<div class="empty">Face ID не налаштовано на цьому iPhone. Можна поставити PIN.</div>')+
-sw('ios-rev',n.review,'Огляд тижня','Щопонеділка о 19:00')+sw('ios-day',n.daily,'Вечірнє нагадування','Щодня о 21:00: записати витрати')+'</div><div class="cs" id="sm2"></div><button class="btn s2" data-a="pin">PIN-код</button><button class="btn s2" data-a="x">Закрити</button>')})}
+open('<h3>Захист і нагадування</h3><div class="card">'+(bt!=='none'?sw('ios-bio',S.bio,nm,'Питати при відкритті програми'):'<div class="empty">'+(NAT.native?'Face ID не налаштовано на цьому iPhone. Можна поставити PIN.':'Face ID і нагадування доступні лише в програмі для iPhone. В онлайн-версії захищай вхід PIN-кодом.')+'</div>')+
+(NAT.native?sw('ios-rev',n.review,'Огляд тижня','Щопонеділка о 19:00')+sw('ios-day',n.daily,'Вечірнє нагадування','Щодня о 21:00: записати витрати'):'')+'</div><div class="cs" id="sm2"></div><button class="btn s2" data-a="pin">PIN-код</button><button class="btn s2" data-a="x">Закрити</button>')})}
 function ntfApply(){NAT.notifications(S.ntf||{}).then(function(r){if(r==='denied'&&$('sm2'))$('sm2').textContent='Сповіщення вимкнено в Параметрах iPhone → Бюджет → Сповіщення.'})}
 function bioGo(){NAT.bio.auth('Відкрити бюджет').then(function(){$('lk').classList.remove('on');$('lkp').innerHTML=''}).catch(function(){})}
 function lock(){if(!S.pin&&!S.bio)return;if(S.pin)lockPin();else{$('lk').classList.add('on');$('lkp').innerHTML=''}
