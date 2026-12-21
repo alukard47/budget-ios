@@ -8,6 +8,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -53,3 +56,11 @@ jobs:
           name: Budget-ipa
           path: Budget.ipa
           retention-days: 30
+
+      - name: Реліз «Остання версія» з Budget.ipa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest Budget.ipa --title "Бюджет — остання версія" \
+            --notes "Збірка ${GITHUB_SHA::7}. Завантаж Budget.ipa і відкрий його в ESign, Scarlet, Sideloadly або AltStore." --latest
