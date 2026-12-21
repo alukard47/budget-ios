@@ -37,6 +37,7 @@ if (WEB) {
 
 // 1б. Сторінка не ширша за екран (анімація переходу зсувала розкладку), місяць як «Грудень 2026 р.»
 rep('</head>', '<style>html,body{overflow-x:hidden}#m{overflow-x:clip}.nav b{text-transform:none}</style></head>');
+rep('</head>', '<style>' + fs.readFileSync(R('web/theme.css'), 'utf8') + '</style></head>');
 rep("<b>'+d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'})+'</b>", "<b>'+(function(x){return x.charAt(0).toUpperCase()+x.slice(1)})(d.toLocaleDateString('uk-UA',{month:'long',year:'numeric'}))+'</b>");
 rep('Ціни й курси валют знаходить Claude в інтернеті, вони можуть відставати від біржі.', 'Ціни: CoinGecko (крипта), Yahoo Finance (акції), курси валют: open.er-api.com. Можуть відставати від біржі.');
 

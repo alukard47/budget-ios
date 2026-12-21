@@ -1,0 +1,175 @@
+/* ===== PERSONAL FINANCE PRO — Design System v1.0 (Red / Maximum 3D) ===== */
+:root{--bg:#101319;--card:#1E242D;--elev:#252B36;--burg:#4C0B14;--slate:#474F61;--steel:#7A8CA9;--ink:#F5F6F8;--mute:#A1A8B4;
+--acc:#B30715;--acc2:#FD0002;--in:#20D879;--out:#ECEEF2;--warn:#FFB547;--well:#090b10;
+--metal:linear-gradient(180deg,#f4f6f9 0%,#d4d9e0 38%,#a9b1bd 62%,#858e9c 100%);
+--raise:linear-gradient(180deg,#2c333f 0%,#20262f 55%,#191d25 100%);
+--lit:linear-gradient(180deg,#ff4a3f 0%,#fd0002 45%,#c4040f 100%);
+--rim:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 30%,rgba(0,0,0,0) 60%,rgba(255,255,255,.06));
+--ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.34,1.32,.64,1)}
+html{-webkit-tap-highlight-color:transparent;background:#0b0d12}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Manrope,system-ui,sans-serif;letter-spacing:-.005em;
+-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1;
+background:#0c0f14;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--noise),radial-gradient(60% 32% at 0% 0%,rgba(253,0,2,.16),transparent 72%),radial-gradient(90% 45% at 100% 0%,rgba(76,11,20,.55),transparent 70%),radial-gradient(130% 60% at 50% -12%,#1a0d12 0,#101319 62%,#0c0f14 100%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 80% at 50% 40%,transparent 55%,rgba(0,0,0,.55))}
+main{position:relative;z-index:1;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}
+::selection{background:rgba(253,0,2,.45);color:#fff}
+button,[data-a],label[for]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+
+/* --- Поверхні: графітовий метал, фаска, металевий кант --- */
+.card,.pan,.hqb{position:relative;background:var(--noise),linear-gradient(165deg,#222935 0%,#1b2029 48%,#161a22 100%);border:1px solid transparent;
+background-clip:padding-box;border-radius:24px;
+box-shadow:0 1px 0 rgba(255,255,255,.04),0 22px 44px -14px rgba(0,0,0,.85),0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(0,0,0,.55),inset 1px 0 0 rgba(255,255,255,.025)}
+.card::before,.hero::before,.pan::after,.hqb::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card{overflow:hidden}
+
+/* --- Головна панель балансу --- */
+.hero{border-radius:28px;padding:22px 20px 20px;overflow:hidden;border:1px solid transparent;background-clip:padding-box;
+background:var(--noise),radial-gradient(70% 90% at 0% 0%,rgba(253,0,2,.30),rgba(179,7,21,.08) 45%,transparent 70%),radial-gradient(60% 60% at 100% 100%,rgba(76,11,20,.35),transparent 70%),linear-gradient(160deg,#262d39 0%,#1c212a 50%,#14181f 100%);
+box-shadow:0 30px 60px -18px rgba(0,0,0,.9),0 10px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 0 rgba(0,0,0,.5)}
+.hero::after{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,120,110,.75),transparent);pointer-events:none}
+.hero>*{position:relative}
+.hero small,.hero .t>small{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--steel)}
+.big{font-family:-apple-system,"SF Pro Display",Manrope,system-ui,sans-serif;font-size:50px;font-weight:200;letter-spacing:-.045em;line-height:1.08;margin-top:6px;
+background:linear-gradient(180deg,#ffffff 0%,#eef0f4 45%,#a9b0bc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgba(253,0,2,.22))}
+.big.neg{background:linear-gradient(180deg,#ff6a60,#fd0002 60%,#b30715);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 20px rgba(253,0,2,.45))}
+.sub{color:var(--mute);font-size:14px;margin-top:6px}
+.two>.tl,.two>div{border-radius:20px;padding:12px 14px;background:linear-gradient(180deg,#07090d,#0d1016);
+box-shadow:inset 0 4px 10px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 rgba(255,255,255,.07)}
+.two small{font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--steel)}
+.two b{font-size:21px;font-weight:400;letter-spacing:-.02em;margin-top:2px}
+.in{color:var(--in)}.two b.in{text-shadow:0 0 18px rgba(32,216,121,.35)}
+.out{color:var(--out)}
+.nw{padding:12px 2px 2px!important;border-top:1px solid rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);margin-top:14px}
+.nw b{font-weight:500;letter-spacing:-.01em}
+
+/* --- Апаратні кнопки --- */
+.q button,.btn.s2,.ib,#dc,.rf button,.sug button,.hq,.seg button{background:var(--raise);border:1px solid rgba(255,255,255,.06);border-bottom-color:rgba(0,0,0,.6);
+box-shadow:0 8px 16px -4px rgba(0,0,0,.75),0 2px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.35)}
+.q button{border-radius:20px;padding:14px 4px 12px;color:#d9dfe9;letter-spacing:.09em;font-size:10.5px}
+.q button span{font-size:20px;margin-bottom:4px;color:var(--acc2);text-shadow:0 0 10px rgba(253,0,2,.95),0 0 22px rgba(253,0,2,.45)}
+.btn{position:relative;border-radius:18px;padding:16px;background:var(--lit);border:1px solid rgba(255,150,140,.45);border-bottom-color:rgba(90,0,8,.9);
+font-size:13px;letter-spacing:.14em;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 14px 28px -8px rgba(253,0,2,.55),0 4px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(76,11,20,.6)}
+.btn.s2{border-radius:18px;color:#c3cad6;font-weight:600;letter-spacing:.005em;font-size:15px}
+.btn:active,.btn.s2:active,.q button:active,.ib:active,.seg button:active,#dc:active,.rf button:active,.sug button:active{transform:translateY(1.5px) scale(.985);
+box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 3px 10px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.04)}
+.btn:active{box-shadow:0 0 0 1px rgba(0,0,0,.55),0 4px 14px -4px rgba(253,0,2,.6),inset 0 3px 10px rgba(76,11,20,.8)}
+.ib{width:46px;height:46px;border-radius:50%;color:#c6cdd8}
+#dc{border-radius:12px;padding:8px 12px;color:#e3e7ee}
+.seg{border-radius:18px;padding:5px;background:linear-gradient(180deg,#06080b,#0c0f14);box-shadow:inset 0 4px 10px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.07)}
+.seg button{border-radius:14px;padding:12px 4px;color:#9aa3b2;box-shadow:0 4px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.seg button.on{background:var(--lit);color:#fff;border-color:rgba(255,150,140,.45);box-shadow:0 0 18px rgba(253,0,2,.55),0 4px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(76,11,20,.55)}
+
+/* --- Заглиблений перемикач з металевим бігунком і червоним світлом --- */
+.sw{width:64px;height:34px;border-radius:17px;background:linear-gradient(180deg,#030406,#0b0e13);overflow:visible;
+box-shadow:inset 0 4px 9px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.07),0 0 0 3px #161a21,0 0 0 4px rgba(255,255,255,.05),0 6px 12px rgba(0,0,0,.5)}
+.sw::before{content:"";position:absolute;left:5px;top:7px;bottom:7px;width:0;border-radius:10px;background:linear-gradient(90deg,rgba(253,0,2,.2),#ff2a1f);
+box-shadow:0 0 10px 2px rgba(253,0,2,.85),0 0 22px rgba(253,0,2,.55);opacity:0;transition:width .45s var(--spring),opacity .3s}
+.sw.on::before{width:26px;opacity:1}
+.sw i{top:3px;left:3px;width:38px;height:28px;border-radius:14px;background:var(--metal);
+box-shadow:0 5px 10px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.6),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(60,66,78,.45);transition:left .45s var(--spring)}
+.sw i::after{content:"";position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;
+background:radial-gradient(circle at 62% 70%,#fbfcfd 0%,#c9cfd8 40%,#8d96a4 100%);box-shadow:inset 0 2px 3px rgba(40,46,58,.55),0 1px 0 rgba(255,255,255,.9)}
+.sw.on i{left:23px;background:var(--metal);box-shadow:0 5px 10px rgba(0,0,0,.75),-3px 0 10px rgba(253,0,2,.55),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(60,66,78,.45)}
+
+/* Чекбокси як малі перемикачі */
+.chk input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:46px;height:28px;border-radius:14px;margin:0;padding:0;cursor:pointer;
+background:radial-gradient(circle 11px at 14px 50%,#f2f4f7 0,#b9c0ca 55%,#7f8896 100%) no-repeat,linear-gradient(180deg,#030406,#0b0e13);
+box-shadow:inset 0 3px 7px rgba(0,0,0,1),0 0 0 2px #161a21,0 1px 0 3px rgba(255,255,255,.04);transition:background .3s}
+.chk input[type=checkbox]:checked{background:radial-gradient(circle 11px at 32px 50%,#f2f4f7 0,#b9c0ca 55%,#7f8896 100%) no-repeat,radial-gradient(14px 6px at 12px 50%,rgba(253,0,2,.95),transparent) no-repeat,linear-gradient(180deg,#030406,#0b0e13)}
+
+/* --- Світлові шкали: заглиблений канал + рифлений бігунок --- */
+.bar{height:10px;border-radius:6px;background:linear-gradient(180deg,#030406,#0c0f14);box-shadow:inset 0 3px 5px rgba(0,0,0,1),0 1px 0 rgba(255,255,255,.07)}
+.bar i{border-radius:6px;background:linear-gradient(90deg,#2b323e,#7A8CA9 85%,#b7c3d6);box-shadow:0 0 10px rgba(122,140,169,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.bar i::after{right:-6px;top:-5px;width:12px;height:20px;border-radius:4px;
+background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),var(--metal);box-shadow:0 3px 6px rgba(0,0,0,.8),inset 0 1px 0 #fff}
+.bar i.w{background:linear-gradient(90deg,#5a3a08,#FFB547);box-shadow:0 0 12px rgba(255,181,71,.5)}
+.bar i.o{background:linear-gradient(90deg,#4C0B14,#B30715 50%,#FD0002);box-shadow:0 0 14px rgba(253,0,2,.75)}
+.bar i.g{background:linear-gradient(90deg,#0e5a37,#20D879);box-shadow:0 0 12px rgba(32,216,121,.5)}
+.al{height:12px;border-radius:6px;background:#05070a;box-shadow:inset 0 3px 5px #000,0 1px 0 rgba(255,255,255,.06)}
+
+/* Круговий регулятор прогресу */
+.rg{width:40px;height:40px;background:conic-gradient(var(--acc2) calc(var(--p)*1%),#232a35 0);box-shadow:0 0 12px rgba(253,0,2,.3),0 0 0 2px #0a0c10}
+.rg:after{inset:5px;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 4deg,transparent 4deg 9deg),radial-gradient(circle at 35% 30%,#3a4251,#151920 70%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 4px rgba(0,0,0,.6)}
+
+/* --- Шкала-спідометр --- */
+.gz{border-radius:22px;background:radial-gradient(80% 60% at 50% 100%,rgba(253,0,2,.08),transparent 70%),linear-gradient(180deg,#05070a,#0b0e13);
+box-shadow:inset 0 5px 14px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 rgba(255,255,255,.07)}
+.gz .gl span:first-child{color:var(--mute)}
+
+/* --- Списки --- */
+.tx,.it{border-bottom:1px solid rgba(0,0,0,.55);box-shadow:0 1px 0 rgba(255,255,255,.035)}
+.tx{padding:13px 16px;gap:12px}.it{padding:14px 16px}
+.tx .m div:first-child{font-weight:500;letter-spacing:-.01em}
+.tx .m div:last-child,.t span:last-child{color:var(--mute)}
+.tx .s{font-weight:500;letter-spacing:-.01em}
+.lg{width:38px;height:38px;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.4)}
+.lg.gl{background:var(--raise);color:#e8ecf2;box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.5)}
+.x{color:#6d7787}
+h2{font-size:11px;letter-spacing:.18em;color:#c3c9d3;margin:30px 2px 12px}
+h2 button{font-size:13px;letter-spacing:0;color:var(--acc2);text-shadow:0 0 12px rgba(253,0,2,.45)}
+.note{color:#d3d8e0}.note .lnk{color:#ff3b33;text-shadow:0 0 12px rgba(253,0,2,.35)}
+.ban .dot{box-shadow:0 0 6px #fd0002,0 0 16px rgba(253,0,2,.8);animation:led 2.4s ease-in-out infinite}
+@keyframes led{50%{opacity:.55}}
+
+/* --- Поля вводу: заглиблені, з червоною лінією фокусу --- */
+input,select,textarea{border-radius:16px;background-color:#07090d;border:1px solid rgba(255,255,255,.035);
+box-shadow:inset 0 4px 10px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 rgba(255,255,255,.06);transition:box-shadow .25s,border-color .25s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(253,0,2,.55);box-shadow:inset 0 4px 10px rgba(0,0,0,.95),0 0 0 3px rgba(253,0,2,.12),0 0 18px rgba(253,0,2,.22)}
+input.amt{font-family:-apple-system,"SF Pro Display",Manrope,system-ui,sans-serif;font-size:38px;font-weight:200;letter-spacing:-.035em}
+label{color:var(--steel);font-size:12px;font-weight:600;letter-spacing:.04em}
+::placeholder{color:#555e6e}
+
+/* --- Модальні панелі --- */
+.sh{background:rgba(3,4,6,.62);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.pan{border-radius:30px 30px 0 0;background:var(--noise),linear-gradient(180deg,#2a313d 0%,#222833 18%,#1c212a 100%);padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);
+box-shadow:0 -24px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
+.pan::before{width:44px;height:5px;background:linear-gradient(180deg,#05070a,#14181f);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.1)}
+.pan h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.hqb{background:linear-gradient(180deg,#2a313d,#1e242d);border-radius:28px}
+#hqo{background:rgba(3,4,6,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* --- Нижня панель: плаваючий графітовий док --- */
+.tabs{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);padding-bottom:0;border-radius:30px;border:1px solid rgba(255,255,255,.07);border-bottom-color:rgba(0,0,0,.6);
+background:var(--noise),linear-gradient(180deg,rgba(38,44,56,.92),rgba(18,21,28,.96));-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+box-shadow:0 18px 40px rgba(0,0,0,.75),0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 6px rgba(0,0,0,.4)}
+.tabs div{max-width:470px}
+.tabs button{padding:9px 0 9px;font-size:10.5px;color:#7c8696}
+.tabs button.on{color:#fff}
+.tabs button.on span{color:var(--acc2)}
+.tabs button.on::before{top:auto;bottom:3px;width:18px;height:3px;margin-left:-9px;border-radius:3px;box-shadow:0 0 8px #fd0002,0 0 16px rgba(253,0,2,.7)}
+.tabs .plus span{width:60px;height:60px;margin:-30px auto 0;background:repeating-conic-gradient(#5a6377 0 2deg,#151920 2deg 5deg);
+box-shadow:0 0 0 4px #10131a,0 0 0 5px rgba(255,255,255,.06),0 14px 26px rgba(0,0,0,.8),0 0 26px rgba(253,0,2,.25)}
+.tabs .plus span::after{inset:7px;background:radial-gradient(circle at 38% 26%,#ff7466 0,#fd0002 42%,#a1040e 78%,#5e030a);line-height:44px;
+box-shadow:0 0 22px rgba(253,0,2,.7),inset 0 2px 2px rgba(255,255,255,.55),inset 0 -4px 6px rgba(40,0,4,.6),0 2px 3px rgba(0,0,0,.6)}
+
+/* --- Навігація по місяцях --- */
+.nav{padding:4px 0 14px}.nav b{font-size:17px;font-weight:600;letter-spacing:-.01em}
+
+/* --- Підказки «?» --- */
+.hq{width:20px;height:20px;color:#d7dce4;font-size:11.5px}
+
+/* --- Рух: стримано і фізично --- */
+main.enter>*{animation:up .7s var(--ease) both}
+main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animation-delay:.08s}main.enter>*:nth-child(4){animation-delay:.12s}main.enter>*:nth-child(5){animation-delay:.16s}main.enter>*:nth-child(n+6){animation-delay:.2s}
+.sh.on .pan{transition:transform .55s cubic-bezier(.32,.72,0,1)}
+@media (prefers-reduced-motion:reduce){.ban .dot{animation:none}}
+
+/* --- «Ще»: кнопки налаштувань як єдина металева панель зі стрілками --- */
+main>.btn.s2{position:relative;margin-top:0;border-radius:0;text-align:left;padding:16px 46px 16px 18px;font-size:15.5px;font-weight:500;color:#e3e7ee;
+border:0;border-bottom:1px solid rgba(0,0,0,.55);background:var(--noise),linear-gradient(165deg,#222935,#1a1f28);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 1px 0 rgba(255,255,255,.02)}
+main>.btn.s2::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;margin-top:-5px;border-right:2px solid #6f7a8c;border-top:2px solid #6f7a8c;transform:rotate(45deg);border-radius:1px}
+main>:not(.btn):not(.card)+.btn.s2,main>.card+.btn.s2{margin-top:14px;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 -1px 0 rgba(255,255,255,.03)}
+main>.btn.s2:not(:has(+.btn.s2)){border-bottom:0;border-bottom-left-radius:22px;border-bottom-right-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 22px 40px -14px rgba(0,0,0,.85),0 6px 14px rgba(0,0,0,.35)}
+main>.btn.s2:active{transform:none;background:linear-gradient(165deg,#1b2029,#15191f);box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+main>.btn.s2[data-a="reset"]{color:#ff3b33}
+main>.card+.btn.s2{margin-top:18px}
+.sug{padding-bottom:10px}
+main>p.mut{font-size:12px!important;color:#6b7585;line-height:1.5;margin:14px 4px 0}
+.al i{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.alg i{box-shadow:0 0 6px currentColor}
+body.hide .hq{filter:none}
