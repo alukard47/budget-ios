@@ -1,0 +1,55 @@
+# Збирає непідписаний Budget.ipa на Mac-сервері GitHub (безкоштовно).
+# Готовий файл: вкладка Actions → остання збірка → Artifacts → Budget-ipa.
+# Встановлення на iPhone: Sideloadly або AltStore зі своїм Apple ID (див. README).
+name: iOS .ipa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Найновіший Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Веб-частина
+        run: |
+          npm ci
+          npm run build
+
+      - name: Збірка без підпису
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -60
+          test -d build/App.xcarchive/Products/Applications/App.app
+
+      - name: Пакування .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/App.xcarchive/Products/Applications/App.app Payload/
+          ls Payload/App.app/PlugIns
+          zip -qry Budget.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Budget-ipa
+          path: Budget.ipa
+          retention-days: 30
