@@ -65,7 +65,8 @@ if(mp.hold>-1){S.self=S.self||[];R.slice(mp.h+1).forEach(function(r){var h=Strin
 res.L.forEach(function(x){var a=Math.round(Math.abs(x.v)*100),t=x.v<0?'exp':'in';
 var self=x.cpn&&window.isSelf&&isSelf(x.cpn);
 var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&(o.t===t||o.t==='tr')&&(o.n||'').replace(/^Переказ собі · /,'')===x.n))})[0];if(old){if(self&&old.t==='exp'&&!old.rv&&!old.man){old.t='tr';old.c='Переказ';old.n='Переказ собі · '+old.n}
-else if(x.v>0&&old.t==='tr'&&!old.to){if(self){old.t='adj';old.c='Переказ'}else{old.t='in';old.c='Дохід';old.n=x.n}fix1++}dup++;return}
+else if(x.v>0&&((old.t==='tr'&&!old.to)||(old.t==='adj'&&self&&!old.rv&&!old.man))){var nt=self&&!selfInc()?'adj':'in';if(old.t!==nt||nt==='in'){if(nt==='adj'){old.t='adj';old.c='Переказ'}else{old.t='in';old.c='Дохід';old.n=self?'Поповнення · '+x.n:x.n}fix1++}}dup++;return}
+if(self&&x.v>0&&selfInc()){S.tx.push({id:uid()+(RK++),d:x.d,t:'in',a:a,acc:accId,c:'Дохід',n:'Поповнення · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 if(self){S.tx.push({id:uid()+(RK++),d:x.d,t:x.v>0?'adj':'tr',a:a,acc:accId,c:'Переказ',n:'Переказ собі · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
 if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
@@ -80,6 +81,8 @@ open('<div class="impok"><div class="okc"><svg viewBox="0 0 24 24" aria-hidden="
 '<div class="card impst">'+row('Додано операцій',T.add,'in')+row('Вже були, пропущено',T.dup)+row('Виправлено старих записів',T.fix)+row('Обміни валют, пропущено',T.fx)+row('Скасовані, пропущено',T.st)+row('Незрозумілі рядки',T.bad)+
 (an||[]).map(function(id){var a=accOf(+id);return row('Залишок «'+esc(a.n)+'»',fm(bal(a),a.cur))}).join('')+'</div>'+
 (pn&&T.add?'<button class="btn" data-a="review">Перевірити нові операції ('+pn+')</button><button class="btn s2" data-a="x">Готово</button>':'<button class="btn" data-a="x">Готово</button>'))}
+// Поповнення з власного рахунку: якщо того рахунку в програмі немає (рахунок один) — для бюджету це дохід
+function selfInc(){return S.acc.filter(function(a){return a.k!=='lend'}).length<2}
 function importCsv(txt,accId){var R=textRows(txt),mp=impDetect(R);if(!mp)return 'Не знайшов колонки «дата» і «сума». Перевір, що це виписка у форматі CSV.';return importRows(R,mp,accId)}
 
 // Вікно імпорту з попереднім переглядом і вибором колонок
