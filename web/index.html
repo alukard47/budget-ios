@@ -457,13 +457,13 @@ fetchPrices(H.map(function(x){return{s:x.s,n:x.n,q:x.q,k:x.k,u:x.u}})).then(func
 .catch(function(e){PST=errText(e)}).then(function(){PBUSY=0;render()})}
 
 /* ---------- інтерфейс ---------- */
-function gauge(sp,lim){var p=lim>0?sp/lim:0,cx=120,cy=112,R=88;
-function P(r,d){var a=d*Math.PI/180;return [(cx+r*Math.cos(a)).toFixed(1),(cy-r*Math.sin(a)).toFixed(1)]}
-function arc(r,p1,p2){var a=P(r,150-p1*120),b=P(r,150-p2*120);return 'M'+a[0]+' '+a[1]+'A'+r+' '+r+' 0 0 1 '+b[0]+' '+b[1]}
-var t='';for(var i=0;i<=20;i++){var bg=i%5===0,a=P(R-(bg?12:7),150-i/20*120),b=P(R,150-i/20*120);t+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(i>=16?'#ff5a5f':'#7A8CA9')+'" stroke-width="'+(bg?1.6:1)+'" stroke-linecap="round"/>'}
-[[0,'0'],[10,'50'],[20,'100%']].forEach(function(l){var q=P(R-24,150-l[0]/20*120);t+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#7A8CA9" font-size="9" text-anchor="middle">'+l[1]+'</text>'});
-var ang=-60+Math.min(1.12,p)*120;
-return '<button class="gz" data-a="go" data-v="plan" aria-label="Бюджети по категоріях"><svg viewBox="0 8 240 116" role="img" aria-label="Використано '+Math.round(p*100)+'% бюджету"><defs><radialGradient id="gg" cx="50%" cy="100%" r="65%"><stop offset="0" stop-color="#FD0002" stop-opacity=".5"/><stop offset="1" stop-color="#FD0002" stop-opacity="0"/></radialGradient></defs><ellipse cx="120" cy="116" rx="100" ry="76" fill="url(#gg)"/><path d="'+arc(R+4,0,1)+'" fill="none" stroke="#2a313d" stroke-width="2"/><path d="'+arc(R+4,.8,1)+'" fill="none" stroke="#FD0002" stroke-width="3" stroke-linecap="round"/>'+t+'<g class="ndl" style="transform-origin:120px 112px;transform:rotate('+ang.toFixed(1)+'deg)"><line x1="120" y1="120" x2="120" y2="30" stroke="#000" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" transform="translate(2 2)"/><line x1="120" y1="120" x2="120" y2="30" stroke="#F5F6F8" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="120" cy="112" r="10" fill="#2a313d" stroke="#0a0d12" stroke-width="2"/><circle cx="120" cy="112" r="3.5" fill="#FD0002"/></svg><div class="t gl"><span>Витрачено '+Math.round(p*100)+'%'+hq('gauge')+'</span><span>'+fmD(sp)+' з '+fmD(lim)+'</span></div></button>'}
+function gauge(sp,lim){var p=lim>0?sp/lim:0,pc=Math.round(p*100),N=28,on=Math.min(N,Math.round(Math.min(1,p)*N)),n=iso(),cur=M===n.slice(0,7),pace=0,l='';
+if(cur){var dm=new Date(+M.slice(0,4),+M.slice(5,7),0).getDate();pace=+n.slice(8,10)/dm}
+for(var i=0;i<N;i++)l+='<i class="'+(i<on?(p>1||i>=N*.8?'hot':'lit'):'')+'"></i>';
+var st=p>1?'Більше плану':cur&&pace>0?(p>pace+.05?'Швидше, ніж треба':p<pace-.05?'Повільніше, ніж треба':'Рівно за планом'):'';
+return '<button class="gz mt'+(p>1?' over':'')+'" data-a="go" data-v="plan" aria-label="Бюджети по категоріях. Використано '+pc+'% бюджету"><div class="mh"><span>Витрачено'+hq('gauge')+'</span><b>'+pc+'<small>%</small></b></div>'+
+'<div class="slot"><div class="leds">'+l+(cur&&pace>0?'<em class="pace" style="left:'+(Math.min(1,pace)*100).toFixed(1)+'%"></em>':'')+'<span class="roll" style="left:'+(Math.min(1,p)*100).toFixed(1)+'%"></span></div></div>'+
+'<div class="sc"><span>0</span><span>50</span><span>100%</span></div><div class="t gl"><span>'+(st?st+(cur&&pace>0&&p<=1?' · норма '+Math.round(pace*100)+'%':''):'План місяця')+'</span><span>'+fmD(sp)+' з '+fmD(lim)+'</span></div></button>'}
 function scenCalc(){var i=cents(val('si')),e=cents(val('se')),m=Math.max(0,Math.round(num(val('sm')))),w=worth(),l=liq();
 var sv=i-e,h=row2('Заощадження на місяць',fmD(sv))+row2('Капітал через 12 місяців',fmD(w+sv*12));
 if(e>0){h+=row2('Капітал після '+m+' міс. без доходу',fmD(w-e*m))+row2('Запасу на рахунках вистачить',(l/e).toFixed(1)+' міс.')+row2('Для фінансової незалежності потрібно ≈',fmD(e*300))+row2('Зараз досягнуто',Math.max(0,Math.round(w/(e*300)*100))+'%');

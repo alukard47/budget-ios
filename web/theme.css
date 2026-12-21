@@ -173,3 +173,36 @@ main>p.mut{font-size:12px!important;color:#6b7585;line-height:1.5;margin:14px 4p
 .al i{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .alg i{box-shadow:0 0 6px currentColor}
 body.hide .hq{filter:none}
+
+/* --- Шкала витрат: заглиблений слот, світлові поділки, рифлений ролик --- */
+.gz.mt{padding:16px 16px 14px}
+.mt .mh{display:flex;align-items:flex-end;justify-content:space-between}
+.mt .mh span{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);padding-bottom:6px}
+.mt .mh b{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;font-size:34px;font-weight:200;letter-spacing:-.04em;line-height:1;
+background:linear-gradient(180deg,#fff,#a9b0bc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mt .mh b small{font-size:18px;margin-left:1px}
+.mt.over .mh b{background:linear-gradient(180deg,#ff6a60,#fd0002);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 12px rgba(253,0,2,.5))}
+.mt .slot{position:relative;height:46px;margin:12px 0 6px;border-radius:14px;background:linear-gradient(180deg,#020304,#0a0d12);
+box-shadow:inset 0 4px 10px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.06)}
+.mt .leds{position:absolute;left:12px;right:12px;top:13px;bottom:13px;display:flex;gap:3px}
+.mt .leds i{flex:1;border-radius:2px;background:#161b23;box-shadow:inset 0 1px 1px rgba(0,0,0,.8)}
+.mt .leds i.lit{background:linear-gradient(180deg,#e9eef6,#8e9bb1);box-shadow:0 0 6px rgba(185,198,220,.45)}
+.mt .leds i.hot{background:linear-gradient(180deg,#ff5a50,#c4000a);box-shadow:0 0 8px rgba(253,0,2,.8)}
+.mt .pace{position:absolute;top:-7px;bottom:-7px;width:2px;margin-left:-1px;border-radius:1px;background:#FFB547;box-shadow:0 0 6px rgba(255,181,71,.7);z-index:1}
+.mt .roll{position:absolute;top:-18px;z-index:2;width:26px;height:56px;margin-left:-13px;border-radius:9px;transition:left .9s var(--spring);
+background:repeating-linear-gradient(180deg,rgba(255,255,255,.28) 0 1px,rgba(0,0,0,.35) 1px 3px),linear-gradient(90deg,#3b4351,#c9d0db 45%,#eef1f5 55%,#6f7889 85%,#2a303b);
+box-shadow:0 6px 12px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.7),0 0 18px rgba(253,0,2,.35)}
+.mt .roll::after{content:"";position:absolute;left:50%;bottom:-9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#FD0002;box-shadow:0 0 6px #fd0002,0 0 14px rgba(253,0,2,.9)}
+.mt .sc{display:flex;justify-content:space-between;padding:8px 12px 0;font-size:10px;color:#5d6676;letter-spacing:.06em}
+.mt .gl{margin-top:8px}
+
+/* --- Головний екран: шліфування --- */
+.hero .t>small{line-height:1.5}
+.two b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.two>.tl{padding:13px 14px 12px}
+.hero .t>small{letter-spacing:.12em;line-height:1.55;max-width:58%}
+.hero .t>small .hq{vertical-align:middle}
+/* затемнення під статус-баром, коли сторінка прокручена */
+html::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;pointer-events:none;
+background:linear-gradient(180deg,rgba(12,15,20,.92),rgba(12,15,20,.6) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mt .mh span{display:inline-flex;align-items:center;gap:2px}

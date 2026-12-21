@@ -362,6 +362,39 @@ main>p.mut{font-size:12px!important;color:#6b7585;line-height:1.5;margin:14px 4p
 .al i{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .alg i{box-shadow:0 0 6px currentColor}
 body.hide .hq{filter:none}
+
+/* --- Шкала витрат: заглиблений слот, світлові поділки, рифлений ролик --- */
+.gz.mt{padding:16px 16px 14px}
+.mt .mh{display:flex;align-items:flex-end;justify-content:space-between}
+.mt .mh span{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);padding-bottom:6px}
+.mt .mh b{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;font-size:34px;font-weight:200;letter-spacing:-.04em;line-height:1;
+background:linear-gradient(180deg,#fff,#a9b0bc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mt .mh b small{font-size:18px;margin-left:1px}
+.mt.over .mh b{background:linear-gradient(180deg,#ff6a60,#fd0002);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 12px rgba(253,0,2,.5))}
+.mt .slot{position:relative;height:46px;margin:12px 0 6px;border-radius:14px;background:linear-gradient(180deg,#020304,#0a0d12);
+box-shadow:inset 0 4px 10px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.06)}
+.mt .leds{position:absolute;left:12px;right:12px;top:13px;bottom:13px;display:flex;gap:3px}
+.mt .leds i{flex:1;border-radius:2px;background:#161b23;box-shadow:inset 0 1px 1px rgba(0,0,0,.8)}
+.mt .leds i.lit{background:linear-gradient(180deg,#e9eef6,#8e9bb1);box-shadow:0 0 6px rgba(185,198,220,.45)}
+.mt .leds i.hot{background:linear-gradient(180deg,#ff5a50,#c4000a);box-shadow:0 0 8px rgba(253,0,2,.8)}
+.mt .pace{position:absolute;top:-7px;bottom:-7px;width:2px;margin-left:-1px;border-radius:1px;background:#FFB547;box-shadow:0 0 6px rgba(255,181,71,.7);z-index:1}
+.mt .roll{position:absolute;top:-18px;z-index:2;width:26px;height:56px;margin-left:-13px;border-radius:9px;transition:left .9s var(--spring);
+background:repeating-linear-gradient(180deg,rgba(255,255,255,.28) 0 1px,rgba(0,0,0,.35) 1px 3px),linear-gradient(90deg,#3b4351,#c9d0db 45%,#eef1f5 55%,#6f7889 85%,#2a303b);
+box-shadow:0 6px 12px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.7),0 0 18px rgba(253,0,2,.35)}
+.mt .roll::after{content:"";position:absolute;left:50%;bottom:-9px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#FD0002;box-shadow:0 0 6px #fd0002,0 0 14px rgba(253,0,2,.9)}
+.mt .sc{display:flex;justify-content:space-between;padding:8px 12px 0;font-size:10px;color:#5d6676;letter-spacing:.06em}
+.mt .gl{margin-top:8px}
+
+/* --- Головний екран: шліфування --- */
+.hero .t>small{line-height:1.5}
+.two b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.two>.tl{padding:13px 14px 12px}
+.hero .t>small{letter-spacing:.12em;line-height:1.55;max-width:58%}
+.hero .t>small .hq{vertical-align:middle}
+/* затемнення під статус-баром, коли сторінка прокручена */
+html::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;pointer-events:none;
+background:linear-gradient(180deg,rgba(12,15,20,.92),rgba(12,15,20,.6) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mt .mh span{display:inline-flex;align-items:center;gap:2px}
 </style></head>
 <body>
 <main id="m"></main>
@@ -621,13 +654,13 @@ fetchPrices(H.map(function(x){return{s:x.s,n:x.n,q:x.q,k:x.k,u:x.u}})).then(func
 .catch(function(e){PST=errText(e)}).then(function(){PBUSY=0;render()})}
 
 /* ---------- інтерфейс ---------- */
-function gauge(sp,lim){var p=lim>0?sp/lim:0,cx=120,cy=112,R=88;
-function P(r,d){var a=d*Math.PI/180;return [(cx+r*Math.cos(a)).toFixed(1),(cy-r*Math.sin(a)).toFixed(1)]}
-function arc(r,p1,p2){var a=P(r,150-p1*120),b=P(r,150-p2*120);return 'M'+a[0]+' '+a[1]+'A'+r+' '+r+' 0 0 1 '+b[0]+' '+b[1]}
-var t='';for(var i=0;i<=20;i++){var bg=i%5===0,a=P(R-(bg?12:7),150-i/20*120),b=P(R,150-i/20*120);t+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(i>=16?'#ff5a5f':'#7A8CA9')+'" stroke-width="'+(bg?1.6:1)+'" stroke-linecap="round"/>'}
-[[0,'0'],[10,'50'],[20,'100%']].forEach(function(l){var q=P(R-24,150-l[0]/20*120);t+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#7A8CA9" font-size="9" text-anchor="middle">'+l[1]+'</text>'});
-var ang=-60+Math.min(1.12,p)*120;
-return '<button class="gz" data-a="go" data-v="plan" aria-label="Бюджети по категоріях"><svg viewBox="0 8 240 116" role="img" aria-label="Використано '+Math.round(p*100)+'% бюджету"><defs><radialGradient id="gg" cx="50%" cy="100%" r="65%"><stop offset="0" stop-color="#FD0002" stop-opacity=".5"/><stop offset="1" stop-color="#FD0002" stop-opacity="0"/></radialGradient></defs><ellipse cx="120" cy="116" rx="100" ry="76" fill="url(#gg)"/><path d="'+arc(R+4,0,1)+'" fill="none" stroke="#2a313d" stroke-width="2"/><path d="'+arc(R+4,.8,1)+'" fill="none" stroke="#FD0002" stroke-width="3" stroke-linecap="round"/>'+t+'<g class="ndl" style="transform-origin:120px 112px;transform:rotate('+ang.toFixed(1)+'deg)"><line x1="120" y1="120" x2="120" y2="30" stroke="#000" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" transform="translate(2 2)"/><line x1="120" y1="120" x2="120" y2="30" stroke="#F5F6F8" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="120" cy="112" r="10" fill="#2a313d" stroke="#0a0d12" stroke-width="2"/><circle cx="120" cy="112" r="3.5" fill="#FD0002"/></svg><div class="t gl"><span>Витрачено '+Math.round(p*100)+'%'+hq('gauge')+'</span><span>'+fmD(sp)+' з '+fmD(lim)+'</span></div></button>'}
+function gauge(sp,lim){var p=lim>0?sp/lim:0,pc=Math.round(p*100),N=28,on=Math.min(N,Math.round(Math.min(1,p)*N)),n=iso(),cur=M===n.slice(0,7),pace=0,l='';
+if(cur){var dm=new Date(+M.slice(0,4),+M.slice(5,7),0).getDate();pace=+n.slice(8,10)/dm}
+for(var i=0;i<N;i++)l+='<i class="'+(i<on?(p>1||i>=N*.8?'hot':'lit'):'')+'"></i>';
+var st=p>1?'Більше плану':cur&&pace>0?(p>pace+.05?'Швидше, ніж треба':p<pace-.05?'Повільніше, ніж треба':'Рівно за планом'):'';
+return '<button class="gz mt'+(p>1?' over':'')+'" data-a="go" data-v="plan" aria-label="Бюджети по категоріях. Використано '+pc+'% бюджету"><div class="mh"><span>Витрачено'+hq('gauge')+'</span><b>'+pc+'<small>%</small></b></div>'+
+'<div class="slot"><div class="leds">'+l+(cur&&pace>0?'<em class="pace" style="left:'+(Math.min(1,pace)*100).toFixed(1)+'%"></em>':'')+'<span class="roll" style="left:'+(Math.min(1,p)*100).toFixed(1)+'%"></span></div></div>'+
+'<div class="sc"><span>0</span><span>50</span><span>100%</span></div><div class="t gl"><span>'+(st?st+(cur&&pace>0&&p<=1?' · норма '+Math.round(pace*100)+'%':''):'План місяця')+'</span><span>'+fmD(sp)+' з '+fmD(lim)+'</span></div></button>'}
 function scenCalc(){var i=cents(val('si')),e=cents(val('se')),m=Math.max(0,Math.round(num(val('sm')))),w=worth(),l=liq();
 var sv=i-e,h=row2('Заощадження на місяць',fmD(sv))+row2('Капітал через 12 місяців',fmD(w+sv*12));
 if(e>0){h+=row2('Капітал після '+m+' міс. без доходу',fmD(w-e*m))+row2('Запасу на рахунках вистачить',(l/e).toFixed(1)+' міс.')+row2('Для фінансової незалежності потрібно ≈',fmD(e*300))+row2('Зараз досягнуто',Math.max(0,Math.round(w/(e*300)*100))+'%');
@@ -1282,7 +1315,7 @@ var HQ={
 today:['Можна витратити сьогодні','Стільки можна витратити сьогодні, щоб грошей вистачило до кінця місяця.\n\nЯк рахується: гроші на місяць мінус уже витрачене, поділене на дні, що залишились. Регулярні платежі (оренда, підписки) віднімаються заздалегідь.\n\nВитратиш сьогодні більше — завтра сума буде меншою. Менше — завтра більшою.\n\nПеремикач угорі ховає всі суми, кнопка з валютою змінює валюту показу.'],
 result:['Залишок місяця','Скільки грошей залишилось за цей місяць: усі доходи мінус усі витрати.\n\nПлюс — ти заробив більше, ніж витратив.\nМінус — витратив більше, ніж заробив.\n\nПеремикач угорі ховає всі суми, кнопка з валютою змінює валюту показу.'],
 worth:['Усе моє','Усе, що в тебе є, в одній сумі: гроші на всіх рахунках + інвестиції − борги.\n\nТапни рядок, щоб побачити інвестиції.'],
-gauge:['Витрачено з плану','План — це сума місячних лімітів усіх категорій. Стрілка показує, яку частину вже витрачено.\n\nЧервона зона — понад 80%, час пригальмувати.\n\nТапни шкалу, щоб побачити кожну категорію.'],
+gauge:['Витрачено з плану','План — це сума місячних лімітів усіх категорій. Ролик показує, яку частину вже витрачено. Тонка риска — скільки «мало б бути» витрачено на сьогодні, якщо витрачати рівномірно.\n\nЧервоні поділки — понад 80%, час пригальмувати.\n\nТапни шкалу, щоб побачити кожну категорію.'],
 saved:['Відкладено','Яка частина доходу цього місяця залишилась невитраченою. 20% і більше — дуже добре.'],
 cats:['Ліміти по категоріях','Скільки можна витратити на кожну категорію за місяць і скільки вже витрачено.\n\nЛіміти змінюються в «Ще» → «Категорії, ліміти…».'],
 struct:['Куди йдуть гроші','Які категорії забирають найбільше грошей цього місяця.'],
