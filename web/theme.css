@@ -268,3 +268,9 @@ background:linear-gradient(180deg,#1f242d 72%,rgba(31,36,45,0));-webkit-backdrop
 .rv .t{gap:12px}
 .rv .t span:first-child{min-width:0;overflow-wrap:anywhere}
 .rv .t span:last-child{flex:none;white-space:nowrap}
+
+/* --- Закрити підказку на головній --- */
+.note.an{position:relative;padding-right:46px}
+.ax{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:#8b94a3;
+background:var(--raise);border:1px solid rgba(255,255,255,.06);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);z-index:3}
+.ax:active{transform:scale(.92)}

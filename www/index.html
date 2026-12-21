@@ -457,6 +457,12 @@ background:linear-gradient(180deg,#1f242d 72%,rgba(31,36,45,0));-webkit-backdrop
 .rv .t{gap:12px}
 .rv .t span:first-child{min-width:0;overflow-wrap:anywhere}
 .rv .t span:last-child{flex:none;white-space:nowrap}
+
+/* --- Закрити підказку на головній --- */
+.note.an{position:relative;padding-right:46px}
+.ax{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:#8b94a3;
+background:var(--raise);border:1px solid rgba(255,255,255,.06);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);z-index:3}
+.ax:active{transform:scale(.92)}
 </style></head>
 <body>
 <main id="m"></main>
@@ -731,10 +737,10 @@ var sv=i-e,h=row2('Заощадження на місяць',fmD(sv))+row2('Ка
 if(e>0){h+=row2('Капітал після '+m+' міс. без доходу',fmD(w-e*m))+row2('Запасу на рахунках вистачить',(l/e).toFixed(1)+' міс.')+row2('Для фінансової незалежності потрібно ≈',fmD(e*300))+row2('Зараз досягнуто',Math.max(0,Math.round(w/(e*300)*100))+'%');
 if(sv>0&&w<e*300)h+=row2('Років до цієї цілі за такого темпу',((e*300-w)/(sv*12)).toFixed(1))}
 $('sr').innerHTML=h}
-function alerts(s){return S.cats.map(function(c,i){var L=limitOf(c),sp=s.by[c.n]||0,p=L>0?sp/L:0;if(p<.8)return '';
-if(sp<=L)return '<div class="card note" data-a="cat" data-v="'+i+'" style="cursor:pointer">«'+esc(c.n)+'»: '+(sp===L?'ліміт вичерпано.':'витрачено '+Math.round(p*100)+'%, залишилось '+fmD(L-sp)+'.')+'</div>';
+function alerts(s){var X=S.adis||{},cl=function(k){return '<button class="ax" data-a="adis" data-v="'+esc(k)+'" aria-label="Закрити">×</button>'};return S.cats.map(function(c,i){var L=limitOf(c),sp=s.by[c.n]||0,p=L>0?sp/L:0;if(p<.8)return '';var ak=M+'|'+c.n+'|'+(sp>L?'o':sp===L?'f':'w');if(X[ak])return '';
+if(sp<=L)return '<div class="card note an" data-a="cat" data-v="'+i+'" style="cursor:pointer">'+cl(ak)+'«'+esc(c.n)+'»: '+(sp===L?'ліміт вичерпано.':'витрачено '+Math.round(p*100)+'%, залишилось '+fmD(L-sp)+'.')+'</div>';
 var d=donor(s,c.n),over=sp-L;
-return '<div class="card note" data-a="cat" data-v="'+i+'" style="cursor:pointer">«'+esc(c.n)+'»: більше ліміту на '+fmD(over)+'. Можна взяти з іншої категорії.'+(d?'<button class="lnk" data-a="move" data-v="'+i+'">Взяти '+fmD(Math.min(over,d.r))+' з «'+esc(d.n)+'»</button>':'')+'</div>'}).join('')}
+return '<div class="card note an" data-a="cat" data-v="'+i+'" style="cursor:pointer">'+cl(ak)+'«'+esc(c.n)+'»: більше ліміту на '+fmD(over)+'. Можна взяти з іншої категорії.'+(d?'<button class="lnk" data-a="move" data-v="'+i+'">Взяти '+fmD(Math.min(over,d.r))+' з «'+esc(d.n)+'»</button>':'')+'</div>'}).join('')}
 function donor(s,self){var b=null;S.cats.forEach(function(c){if(c.n===self)return;var r=limitOf(c)-(s.by[c.n]||0);if(r>0&&(!b||r>b.r))b={n:c.n,r:r}});return b}
 function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('b1:'+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return pad(x.toString(16))}).join('')})}
 function lockPin(){$('lk').classList.add('on');$('lkp').innerHTML='<h3>Введи PIN</h3><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••"><div class="mut" id="pe" style="font-size:13px;margin-top:8px"></div><button class="btn" data-a="unlock">Відкрити</button>'}
@@ -861,6 +867,7 @@ else if(a==='del'){e.stopPropagation();if(b.dataset.arm===v){S.tx.forEach(functi
 else if(a==='cat'){var cc=S.cats[+v];if(!cc)return;var s1=stats(),sp1=s1.by[cc.n]||0,L1=limitOf(cc),n1=mtx().filter(function(t){return t.t==='exp'&&t.c===cc.n}).length;
 open('<h3>'+esc(cc.n)+'</h3><div class="card">'+row2('Витрачено цього місяця',fmD(sp1))+(L1>0?row2('План',fmD(L1))+row2('Залишок',fmD(L1-sp1)):'')+row2('Операцій',String(n1))+'</div>'+(L1>0?'<div class="bar"><i class="'+(sp1>L1?'o':sp1>.8*L1?'w':'')+'" style="width:'+Math.min(100,sp1/L1*100)+'%"></i></div>':'')+subBreak(cc)+'<button class="btn" data-a="cadd" data-v="'+v+'">Додати витрату</button><button class="btn s2" data-a="go" data-v="tx|exp|'+esc(cc.n)+'">Показати операції</button><button class="btn s2" data-a="set">Змінити ліміт</button><button class="btn s2" data-a="x">Закрити</button>')}
 else if(a==='cadd'){F='exp';addSheet();$('c').selectedIndex=+v;$('sb').innerHTML=subSel(+v)}
+else if(a==='adis'){e.stopPropagation();var X=S.adis||{},cm=iso().slice(0,7);Object.keys(X).forEach(function(k){if(k.slice(0,7)<addM(cm,-2))delete X[k]});X[v]=1;S.adis=X;var cd=b.closest('.card');if(cd){cd.style.transition='opacity .25s,transform .25s';cd.style.opacity='0';cd.style.transform='scale(.96)';setTimeout(function(){save();render()},230)}else{save();render()}}
 else if(a==='move'){var s=stats(),c=S.cats[+v],d=donor(s,c.n);if(!d)return;var amt=Math.min((s.by[c.n]||0)-limitOf(c),d.r);var mj=S.madj[M]=S.madj[M]||{};mj[c.n]=(mj[c.n]||0)+amt;mj[d.n]=(mj[d.n]||0)-amt;save();render()}
 else if(a==='review'){reviewSheet()}
 else if(a==='rvok'){var rt=S.tx.filter(function(q){return String(q.id)===v})[0];if(rt){rt.rv=1;save()}var el=$('rv'+v);if(el)el.classList.add('done')}
