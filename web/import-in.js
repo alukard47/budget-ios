@@ -27,13 +27,13 @@ sh:[/^(soll\/haben|s\/h|debit\/credit|dr\/cr)$/],m:[/^merchant$/,/продаве
 pr:[/^payer( name)?$/,/^auftraggeber/,/платник/],cp:[/^payee( name)?$/,/^payer( name)?$/,/beg(ü|ue)nstigter|empf(ä|ae)nger|auftraggeber|zahlungspflichtiger/,/counterparty|^name$|контрагент|отримувач|одержувач|платник/],
 ds:[/деталі операції|^опис|призначення|^description$|^details$|verwendungszweck/,/payment reference|^reference$|^memo$|^note$|нотатка|^назва|^text$|коментар|buchungstext/],
 id:[/^(transferwise id|id|transaction id|reference number|fitid|id транзакції|номер операції)$/],st:[/^(state|status|статус)$/],ty:[/transaction details type/,/^type$/,/^тип( операції)?$/,/transaction type/],
-mcc:[/^mcc$/],cur:[/^(currency|валюта|w(ä|ae)hrung|waehrung)( картки)?$/]};
+mcc:[/^mcc$/],hold:[/card holder full name|cardholder|karteninhaber|власник картки|держатель/],cur:[/^(currency|валюта|w(ä|ae)hrung|waehrung)( картки)?$/]};
 var NOT_A=/balance|баланс|залишок|saldo|fee|комісі|кешбек|cashback|exchange|rate|курс|tax|до комісій/;
 function findCol(H,list,skip){for(var j=0;j<list.length;j++)for(var i=0;i<H.length;i++){if(skip&&skip(H[i]))continue;if(list[j].test(H[i]))return i}return -1}
 function impDetect(R){var best=-1,bh=0;for(var r=0;r<Math.min(R.length,40);r++){var H=R[r].map(function(x){return x.toLowerCase().replace(/\s+/g,' ').trim()});
 var sc=(findCol(H,IK.d)>-1?2:0)+(findCol(H,IK.a,function(h){return NOT_A.test(h)})>-1||findCol(H,IK.o)>-1?2:0)+(findCol(H,IK.ds)>-1||findCol(H,IK.cp)>-1?1:0);if(sc>bh){bh=sc;best=r}if(sc>=5)break}
 if(bh<4)return null;var H=R[best].map(function(x){return x.toLowerCase().replace(/\s+/g,' ').trim()}),mp={h:best,H:R[best]};
-['d','o','i','sh','m','pr','cp','ds','id','st','ty','mcc','cur'].forEach(function(k){mp[k]=findCol(H,IK[k])});mp.a=findCol(H,IK.a,function(h){return NOT_A.test(h)});
+['d','o','i','sh','m','pr','cp','hold','ds','id','st','ty','mcc','cur'].forEach(function(k){mp[k]=findCol(H,IK[k])});mp.a=findCol(H,IK.a,function(h){return NOT_A.test(h)});
 if(mp.a>-1&&mp.o>-1&&mp.i>-1)mp.a=-1;if(mp.ds===mp.cp)mp.ds=-1;
 var hs=H.join('|');mp.bank=/transferwise id/.test(hs)?'Wise':/mcc/.test(hs)&&/сума в валюті картки/.test(hs)?'monobank':/started date/.test(hs)&&/product/.test(hs)?'Revolut':/payee/.test(hs)&&/amount \(eur\)/.test(hs)?'N26':
 /beg(ü|ue)nstigter|auftraggeber/.test(hs)?'Німецький банк':/gross/.test(hs)&&/net/.test(hs)?'PayPal':/категорія/.test(hs)&&/картка/.test(hs)?'ПриватБанк':'';
@@ -57,14 +57,17 @@ if(/conversion|exchange|обмін валют/.test(ty)||/^(converted|обмін
 if(mp.sh>-1&&/^(s|soll|d|dr|debit)$/i.test(String(r[mp.sh]||'').trim()))v=-Math.abs(v);else if(v>0&&/^(debit|dr|списання|витрата|outgoing)$/.test(ty))v=-v;
 var name=impName(mp.m>-1&&r[mp.m]?r[mp.m]:'')||impName((v>0&&mp.pr>-1&&r[mp.pr])?r[mp.pr]:mp.cp>-1?r[mp.cp]:'')||impName(ds)||(mp.ds>-1?ds:'');
 if(ds&&name!==ds&&mp.m<0&&mp.cp>-1&&r[mp.cp]&&!/^(карткова|card transaction|надіслано|отримано|sent money|received money)/i.test(ds))name+=' · '+ds;
-return {raw:ds,d:d,v:v,n:name.slice(0,120),id:mp.id>-1?r[mp.id]:'',mcc:mp.mcc>-1?+(r[mp.mcc]||0)||0:0,cur:mp.cur>-1?String(r[mp.cur]||'').toUpperCase():''}}
+return {cpn:(mp.cp>-1?r[mp.cp]:'')||(mp.pr>-1?r[mp.pr]:''),raw:ds,d:d,v:v,n:name.slice(0,120),id:mp.id>-1?r[mp.id]:'',mcc:mp.mcc>-1?+(r[mp.mcc]||0)||0:0,cur:mp.cur>-1?String(r[mp.cur]||'').toUpperCase():''}}
 function impAll(R,mp){var L=[],k={bad:0,st:0,fx:0};R.slice(mp.h+1).forEach(function(r){var x=impRow(r,mp);if(x.skip)k[x.skip]++;else L.push(x)});return {L:L,k:k}}
 function importRows(R,mp,accId){var res=impAll(R,mp),add=0,dup=0,ac=accOf(accId),before=live();
+if(mp.hold>-1){S.self=S.self||[];R.slice(mp.h+1).forEach(function(r){var h=String(r[mp.hold]||'').trim();if(h&&!S.self.some(function(x){return fzKey(x)===fzKey(h)}))S.self.push(h)})}
 res.L.forEach(function(x){var a=Math.round(Math.abs(x.v)*100),t=x.v<0?'exp':'in';
-if(before.some(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&o.t===t&&(o.n||'')===x.n))})){dup++;return}
+var self=x.cpn&&window.isSelf&&isSelf(x.cpn);
+var old=before.filter(function(o){return o.acc===accId&&((x.id&&o.xid===x.id)||(o.d===x.d&&o.a===a&&(o.t===t||o.t==='tr')&&(o.n||'').replace(/^Переказ собі · /,'')===x.n))})[0];if(old){if(self&&old.t==='exp'&&!old.rv&&!old.man){old.t='tr';old.c='Переказ';old.n='Переказ собі · '+old.n}dup++;return}
+if(self){S.tx.push({id:uid()+(RK++),d:x.d,t:'tr',a:a,acc:accId,c:'Переказ',n:'Переказ собі · '+x.n,r:snap(ac.cur),rv:0,xid:x.id||undefined});add++;return}
 var r={id:uid()+(RK++),d:x.d,t:t,a:a,acc:accId,c:t==='in'?'Дохід':(guess(x.n,x.mcc)||(x.raw?guess(x.raw):'')||other()),n:x.n,r:snap(ac.cur),rv:0};if(x.mcc)r.mcc=x.mcc;if(x.id)r.xid=x.id;
 if(t==='exp'&&window.subGuess){var sg=subGuess(x.n)||(x.raw?subGuess(x.raw):null);if(sg&&sg.c===r.c)r.sub=sg.s}S.tx.push(r);add++});
-save();return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+'. Нові операції чекають в «Огляді операцій».'}
+if(typeof recat==='function')recat();save();return 'Додано '+add+', дублів пропущено '+dup+(res.k.fx?', обмінів валют пропущено '+res.k.fx:'')+(res.k.st?', скасованих пропущено '+res.k.st:'')+(res.k.bad?', порожніх або незрозумілих рядків '+res.k.bad:'')+'. Нові операції чекають в «Огляді операцій».'}
 function importCsv(txt,accId){var R=textRows(txt),mp=impDetect(R);if(!mp)return 'Не знайшов колонки «дата» і «сума». Перевір, що це виписка у форматі CSV.';return importRows(R,mp,accId)}
 
 // Вікно імпорту з попереднім переглядом і вибором колонок
