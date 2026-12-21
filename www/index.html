@@ -532,7 +532,7 @@ else if(tab==='pf'){h=pfRender()}
 else if(tab==='plan'){h=nav()+donut(s.by)+'<h2>Бюджети по категоріях<button data-a="set">Ліміти</button></h2><div class="card">'+catRows(s.by)+'</div>'+shared()+(S.goals.length?'<h2>Цілі<button data-a="newgoal">Додати</button></h2><div class="card">'+goalRows()+'</div>':'')+
 (S.debts.length?'<h2>Борги<button data-a="newdebt">Додати</button></h2><div class="card">'+(S.debts.map(function(d,i){var c=d.cur||'EUR';return '<button class="it" data-a="debt" data-v="'+i+'"><div class="t"><span>'+esc(d.n)+'</span><span>залишок '+fm(d.rem,c)+'</span></div><div class="mut" style="font-size:13px;margin-top:4px">'+(d.rate?d.rate+'% річних':'без відсотків')+(d.pay?', платіж '+fm(d.pay,c):'')+(d.pay?', ще ≈'+Math.ceil(d.rem/d.pay)+' міс.':'')+'</div></button>'}).join('')||'')+'</div>':'')+(S.rec.length?'<h2>Регулярні платежі<button data-a="newrec">Додати</button></h2><div class="card">'+recRows()+'</div>':'')+addQ()+'<button class="btn s2" data-a="scen">Сценарії «що, якщо» і фінансова незалежність</button>'}
 else{h='<h2>Рахунки<button data-a="newacc">Додати</button></h2><div class="card">'+accSorted().map(function(a){return '<div class="tx" data-a="acc" data-v="'+a.id+'" style="cursor:pointer">'+lgHtml(accLg(a))+'<div class="m"><div>'+esc(a.n)+'</div><div>'+esc(accSub(a))+'</div></div><div class="s">'+fm(bal(a),a.cur)+'</div></div>'}).join('')+'</div>'+
-'<button class="btn s2" data-a="review">Огляд операцій'+(pending().length?' ('+pending().length+')':'')+'</button><button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">Face ID і нагадування</button><button class="btn s2" data-a="csvi">Імпорт виписки: monobank, інші банки (CSV)</button><button class="btn s2" data-a="set">Категорії, ліміти, режим бюджету, курси</button><button class="btn s2" data-a="mem">Учасники бюджету (для пари чи сімʼї)</button><button class="btn s2" data-a="rules">Правила категорій ('+Object.keys(S.rules).length+')</button><button class="btn s2" data-a="data">Резервна копія: файл, експорт, імпорт</button><button class="btn s2" data-a="pin">'+(S.pin?'Змінити або зняти PIN':'Встановити PIN-код')+'</button>'+
+'<button class="btn s2" data-a="review">Огляд операцій'+(pending().length?' ('+pending().length+')':'')+'</button><button class="btn s2" data-a="mono">monobank: автоматичні операції</button><button class="btn s2" data-a="ios-sec">Face ID і нагадування</button><button class="btn s2" data-a="csvi">Імпорт виписки: monobank, інші банки (CSV)</button><button class="btn s2" data-a="set">Категорії, ліміти, режим бюджету, курси</button><button class="btn s2" data-a="mem">Учасники бюджету (для пари чи сімʼї)</button><button class="btn s2" data-a="rules">Правила категорій ('+Object.keys(S.rules).length+')</button><button class="btn s2" data-a="data">Резервна копія: файл, експорт, імпорт</button><button class="btn s2" data-a="pin">'+(S.pin?'Змінити або зняти PIN':'Встановити PIN-код')+'</button><button class="btn s2" data-a="reset" style="color:var(--acc2)">Скинути все</button>'+
 '<div class="card note">'+esc(cloudLine())+(CS==='newer'?'<button class="lnk" data-a="cload">Завантажити копію з хмари</button><button class="lnk" data-a="ckeep">Залишити дані цього пристрою</button>':'')+'</div>'+
 '<p class="mut" style="font-size:13px">Підсумки перераховуються у вибрану валюту за курсами з налаштувань. Курс фіксується в момент операції, тому старі місяці не змінюються. Видалені записи архівуються. Тапни рахунок, щоб звірити баланс із банком.</p>'}
 var mm=$('m');if(!ANIM)mm.classList.remove('enter');mm.innerHTML=h;if(ANIM){ANIM=0;animIn(mm)}
@@ -1139,6 +1139,26 @@ var _openHq=open;open=function(h){_openHq(h);hqDeco($('pan'))};
 document.addEventListener('click',function(e){var q=e.target.closest('[data-hq]');if(q){e.preventDefault();e.stopImmediatePropagation();hqShow(q.dataset.hq);return}
 var o=$('hqo');if(o&&o.className==='on'&&(e.target===o||e.target.closest('[data-hqx]'))){e.stopImmediatePropagation();o.className=''}},true);
 document.addEventListener('keydown',function(e){var q=e.target.closest&&e.target.closest('[data-hq]');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hqShow(q.dataset.hq)}if(e.key==='Escape'&&$('hqo'))$('hqo').className=''});
+
+/* ---------- скинути все: з PIN-кодом або словом-підтвердженням ---------- */
+var RST={bad:0,until:0};
+function resetSheet(){var pin=!!S.pin;open('<h3>Скинути все</h3><div class="card note">Видалиться все: операції, рахунки, категорії, цілі, борги, інвестиції і налаштування. Програма стане як нова.</div>'+
+'<button class="btn s2" data-a="data">Спершу зберегти резервну копію</button>'+
+(pin?'<label for="rsp">Введи свій PIN-код</label><input id="rsp" type="password" inputmode="numeric" autocomplete="off">':
+'<label for="rsp">Щоб підтвердити, напиши слово СКИНУТИ</label><input id="rsp" autocomplete="off" autocapitalize="characters"><div class="mut" style="font-size:13px;margin-top:6px">Порада: встанови PIN-код у «Ще» — тоді скидання буде лише за паролем.</div>')+
+(S.mono?'<label class="chk"><input type="checkbox" id="rsm" checked> Також видалити токен monobank з телефону</label>':'')+
+'<div class="cs" id="rse" style="color:var(--acc2)"></div><button class="btn" data-a="rsgo">Скинути все</button><button class="btn s2" data-a="x">Скасувати</button>')}
+function resetDo(){var mono=$('rsm')&&$('rsm').checked;try{localStorage.setItem('budget-v2-undo',JSON.stringify(S))}catch(e){}
+if(mono&&window.NAT&&NAT.secret)NAT.secret.del('mono');S=def();fix();save();RST.bad=0;
+open('<h3>Готово</h3><div class="card note">Усе скинуто. Програма як нова.</div><button class="btn s2" data-a="rsundo">Ой, повернути все назад</button><button class="btn" data-a="x">Почати з нуля</button>');render()}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
+if(a==='reset'){resetSheet()}
+else if(a==='rsgo'){if(Date.now()<RST.until){$('rse').textContent='Забагато спроб. Зачекай '+Math.ceil((RST.until-Date.now())/1000)+' с.';return}
+ var v=val('rsp').trim();if(!v){$('rsp').focus();return}
+ var fail=function(){RST.bad++;if(RST.bad>=5){RST.until=Date.now()+60000;RST.bad=0}$('rse').textContent=S.pin?'Невірний PIN-код.':'Напиши саме слово СКИНУТИ.';$('rsp').value='';$('rsp').focus()};
+ if(S.pin)sha(v).then(function(h){if(h===S.pin)resetDo();else fail()});else if(v.toUpperCase()==='СКИНУТИ')resetDo();else fail()}
+else if(a==='rsundo'){try{var o=JSON.parse(localStorage.getItem('budget-v2-undo'));if(o&&o.acc){S=o;fix();save();localStorage.removeItem('budget-v2-undo')}}catch(err){}shut();render()}});
+HQ.reset=['Скинути все','Видаляє всі дані в програмі на цьому телефоні. Захищено PIN-кодом, якщо він встановлений. Відразу після скидання можна повернути все назад.'];
 
 runRec();
 var HOT=window.claude&&window.claude.hot;
