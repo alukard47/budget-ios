@@ -46,7 +46,7 @@ function rcptApply(r){var got=[];
 if(r.total>0&&$('a')){$('a').value=String(r.total.toFixed(2)).replace(/\.00$/,'');got.push('сума '+esc(String(r.total.toFixed(2)).replace('.',',')))}
 if(r.merchant&&$('n')&&!$('n').value.trim()){$('n').value=r.merchant;got.push('«'+esc(r.merchant)+'»')}
 if(r.date&&$('d')){$('d').value=r.date;got.push(r.date.split('-').reverse().join('.'))}
-if(r.cat&&$('c')){var i=S.cats.map(function(c){return c.n}).indexOf(r.cat);if(i>-1){$('c').selectedIndex=i;if($('sb'))$('sb').innerHTML=subSel(i);got.push('категорія «'+esc(r.cat)+'»')}}
+if(r.cat&&$('c')){var i=S.cats.map(function(c){return c.n}).indexOf(r.cat);if(i>-1){$('c').selectedIndex=i;if($('sb'))$('sb').innerHTML=subSel(i);got.push('категорія «'+esc(r.cat)+'»')}}if(window.subAuto&&$('sc'))subAuto(r.merchant||'');
 if($('tg')&&!/чек/.test($('tg').value))$('tg').value=($('tg').value+' чек').trim();
 rcptMsg(got.length?'<b style="color:var(--ink)">Знайдено:</b> '+got.join(', ')+'.<br>'+(r.total?'Перевір і натисни «Зберегти».':'Суму не знайшов, впиши її вручну.'):'Не вдалося прочитати чек. Сфотографуй рівно, при доброму світлі, щоб чек займав увесь кадр.');
 if(!r.total&&$('a'))$('a').focus()}

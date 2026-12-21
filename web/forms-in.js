@@ -61,3 +61,36 @@ document.addEventListener('change',function(e){var t=e.target;
 if(t.id==='ac'&&t.value==='new'&&$('a')){RETADD={F:F,a:val('a'),n:val('n'),tg:val('tg'),d:val('d'),c:$('c')?$('c').selectedIndex:-1};typeSheet()}
 else if(t.id==='ak'){var k=t.value;if($('arw'))$('arw').style.display=k==='dep'||k==='save'?'':'none';if(!CURB&&ACCK&&ACCK.k!=='bank')ACCK.lg='b:'+acctOf(k).g;sugFill('an')}
 else if(t.id==='ak2'){var ac=S.acc.filter(function(q){return String(q.id)===t.dataset.id})[0];if(ac){ac.k=t.value;if(!ac.lg||ac.lg.indexOf('b:')===0)ac.lg='b:'+acctOf(t.value).g;save();render()}}});
+
+/* ---------- підкатегорії ---------- */
+var SUBPRE={'Машина':['Паливо','Страховка','Амортизація','Податок','Ремонт і ТО','Шини','Паркування','Мийка','Штрафи','Кредит або лізинг'],
+'Житло':['Оренда','Комуналка','Електрика','Опалення','Вода','Інтернет','Ремонт','Меблі'],'Продукти':['Супермаркет','Ринок','Напої','Побутова хімія','Солодке'],
+'Транспорт':['Таксі','Громадський транспорт','Проїзний','Поїзди','Літаки'],'Кафе':['Ресторан','Кава','Доставка','Фастфуд'],
+'Розваги':['Кіно','Підписки','Ігри','Концерти','Подорожі','Хобі'],'Здоровʼя':['Аптека','Лікар','Стоматолог','Спорт','Аналізи','Страховка'],
+'Одяг':['Одяг','Взуття','Аксесуари'],'Діти':['Садок і школа','Гуртки','Іграшки','Одяг'],'Звʼязок':['Мобільний','Інтернет'],'Інше':['Подарунки','Благодійність','Комісії']};
+var SUBKW=[[/aral|shell|esso|\bjet\b|totalenergies|tankstelle|okko|окко|\bwog\b|\bupg\b|socar|orlen|\bomv\b|agip|заправ|бензин|дизель|\bпальне|паливо/i,'Паливо'],
+[/kfz.?steuer|податок на авто|транспортний податок|\bналог/i,'Податок'],[/kfz.?versicherung|huk|осаго|автоцивілка|каско|страхування авто/i,'Страховка'],
+[/werkstatt|шиномонтаж|\bсто\b|\btüv\b|dekra|\batu\b|автосервіс|ремонт авто|техогляд|inspektion|ölwechsel|заміна масла/i,'Ремонт і ТО'],
+[/reifen|шини|резина/i,'Шини'],[/parkhaus|parken|parkplatz|парковк|паркінг/i,'Паркування'],[/waschanlage|car ?wash|автомийк|мийка/i,'Мийка'],
+[/bußgeld|bussgeld|штраф/i,'Штрафи'],[/амортизац/i,'Амортизація']];
+function carCat(){var c=S.cats.filter(function(x){return /^(машина|авто|автомобіль)$/i.test(x.n)})[0];return c&&c.n}
+(function(){if(S.subv)return;S.subv=1;if(!carCat())S.cats.push({n:'Машина',l:0,subs:SUBPRE['Машина'].slice()});save()})();
+var SCI=0;
+function subSel(i){SCI=i;var c=S.cats[i];if(!c)return '';return '<label for="sc">Підкатегорія</label><input id="sc" autocomplete="off" placeholder="Вибери або впиши свою">'+sugBox('sc').replace('></div>','>'+sugChips('sc',SUGF.sc(''))+'</div>')}
+function sugChips(id,L){return L.slice(0,14).map(function(s){return '<button type="button" data-a="sug" data-f="'+id+'" data-v="'+esc(s)+'">'+esc(s)+'</button>'}).join('')}
+SUGF.sc=function(q){var c=S.cats[SCI];if(!c)return [];var all=function(x){return rankSug(memOf(function(t){return t.t==='exp'&&t.c===c.n?[t.sub]:[]}).concat(c.subs||[]),SUBPRE[c.n]||[],x)};if(q&&all('').some(function(s){return s.toLowerCase()===q.trim().toLowerCase()}))return all('');return rankSug(memOf(function(t){return t.t==='exp'&&t.c===c.n?[t.sub]:[]}).concat(c.subs||[]),SUBPRE[c.n]||[],q)};
+// Що це: спершу твоя історія з такою ж нотаткою, потім ключові слова для машини
+function subGuess(n){n=String(n||'').trim();if(!n)return null;var l=n.toLowerCase(),L=live();
+for(var i=L.length-1;i>=0;i--){var t=L[i];if(t.t==='exp'&&t.sub&&String(t.n||'').trim().toLowerCase()===l&&hasCat(t.c))return {c:t.c,s:t.sub}}
+var car=carCat();if(car)for(var j=0;j<SUBKW.length;j++)if(SUBKW[j][0].test(n))return {c:car,s:SUBKW[j][1]};return null}
+var _guess=guess;guess=function(n,m){var x=subGuess(n);return x?x.c:_guess(n,m)};
+function subAuto(n){var x=subGuess(n);if(!x||!$('c'))return;var i=S.cats.map(function(c){return c.n}).indexOf(x.c);if(i<0)return;
+if($('c').selectedIndex!==i){$('c').selectedIndex=i;$('sb').innerHTML=subSel(i)}if($('sc')&&!$('sc').dataset.man){$('sc').value=x.s;sugFill('sc')}}
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='n'&&$('sc'))subAuto(t.value);else if(t.id==='sc'&&e.isTrusted)t.dataset.man=1});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a="sug"][data-f="sc"]');if(b&&$('sc'))$('sc').dataset.man=1},true);
+// Нова підкатегорія запамʼятовується в категорії
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a="ok"]');if(!b||!$('sc')||!$('c'))return;var s=val('sc').trim(),c=S.cats[$('c').selectedIndex];
+if(s&&c){c.subs=c.subs||[];if(!c.subs.some(function(x){return x.toLowerCase()===s.toLowerCase()}))c.subs.push(s)}},true);
+function subBreak(cc){var by={},tot=0;mtx().forEach(function(t){if(t.t==='exp'&&t.c===cc.n){var k=t.sub||'Без підкатегорії',e=teur(t);by[k]=(by[k]||0)+e;tot+=e}});
+var K=Object.keys(by).sort(function(a,b){return by[b]-by[a]});if(!K.length||(K.length===1&&K[0]==='Без підкатегорії'))return '';
+return '<h2>Підкатегорії</h2><div class="card">'+K.map(function(k){var pc=tot?Math.round(by[k]/tot*100):0;return '<div class="it"><div class="t"><span>'+esc(k)+'</span><span>'+fmD(by[k])+' · '+pc+'%</span></div><div class="bar" style="margin-top:8px"><i style="width:'+Math.max(2,pc)+'%"></i></div></div>'}).join('')+'</div>'}
