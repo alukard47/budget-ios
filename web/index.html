@@ -6,7 +6,7 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="Особистий фінансовий менеджер українською в темному стилі. Головне число — скільки можна безпечно витратити сьогодні; тижневий огляд операцій, категоризація, що вчиться на правках, AI-розкладання за категоріями, імпорт виписок monobank і CSV. Рахунки в різних валютах, бюджети з перекиданням лімітів, режим нерегулярного доходу, спільні витрати для пари, цілі, борги, інвестиційний портфель із криптою, акціями й бізнесом, онлайн-ціни та прибуток у відсотках, логотипи активів, регулярні платежі, сценарії, хмарна копія та резервний файл.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101319">
+<meta name="theme-color" content="#0A0A0B">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#101319;--bg2:#1E242D;--card:#1E242D;--line:#2f3744;--ink:#F5F6F8;--mute:#7A8CA9;--acc:#B30715;--acc2:#FD0002;--in:#35C98A;--out:#FF5C67;--info:#579BFF;--warn:#FFC04D;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -488,9 +488,9 @@ var b=0,n=0;for(var k=1;k<=3;k++){var e=stats(addM(M,-k)).e;if(e>0){b+=e;n++}}
 if(n){var burn=b/n,l=liq();h+=row2('Середні витрати за місяць',fmD(Math.round(burn)));if(l>0)h+=row2('Запасу на рахунках вистачить',(l/burn).toFixed(1)+' міс.')}
 return h?'<h2>Огляд<button data-a="go" data-v="plan">План</button></h2><div class="card" data-a="go" data-v="plan" style="cursor:pointer">'+h+'</div>':''}
 function donut(by){var tot=0,L=S.cats.map(function(c){var v=by[c.n]||0;tot+=v;return{n:c.n,v:v}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v});
-if(!tot)return '';var cols=['#FD0002','#E6EAF0','#7A8CA9','#B30715','#A9B6CC','#5C6A82','#FF7A70','#474F61'],R=46,C=2*Math.PI*R,ac=0,seg='',gap=L.length>1?2.2:0;
-L.forEach(function(x,i){var len=x.v/tot*C,dl=Math.max(.6,len-gap);seg+='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+cols[i%8]+'" stroke-width="11" stroke-dasharray="'+dl.toFixed(2)+' '+(C-dl).toFixed(2)+'" stroke-dashoffset="'+(-ac).toFixed(2)+'" transform="rotate(-90 60 60)"/>';ac+=len});
-return '<h2>Структура витрат</h2><div class="card dnc"><div class="dnw" data-a="go" data-v="tx|exp|"><svg class="dn" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#07090d" stroke-width="15"/>'+seg+'</svg><div class="dnm"><small>Витрачено</small><b>'+fmD(tot)+'</b></div></div>'+
+if(!tot)return '';var cols=['#F5F5F7','#FD0002','#8E8E93','#C9A24A','#5A5A5F','#D1D1D6','#9A2A26','#3A3A3C'],R=52,C=2*Math.PI*R,ac=0,seg='',gap=L.length>1?3:0;
+L.forEach(function(x,i){var len=x.v/tot*C,dl=Math.max(.6,len-gap);seg+='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+cols[i%8]+'" stroke-width="4" stroke-linecap="butt" stroke-dasharray="'+dl.toFixed(2)+' '+(C-dl).toFixed(2)+'" stroke-dashoffset="'+(-ac).toFixed(2)+'" transform="rotate(-90 60 60)"/>';ac+=len});
+return '<h2>Структура витрат</h2><div class="card dnc"><div class="dnw" data-a="go" data-v="tx|exp|"><svg class="dn" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="'+R+'" fill="none" stroke="#1C1C1F" stroke-width="4"/>'+seg+'</svg><div class="dnm"><small>Витрачено</small><b>'+fmD(tot)+'</b></div></div>'+
 '<div class="dnl">'+L.slice(0,6).map(function(x,i){return '<div class="t" data-a="go" data-v="tx|exp|'+esc(x.n)+'"><span><i style="background:'+cols[i%8]+'"></i>'+esc(x.n)+'</span><span>'+Math.round(x.v/tot*100)+'%</span></div>'}).join('')+(L.length>6?'<div class="mut dnx">і ще '+(L.length-6)+'</div>':'')+'</div></div>'}
 function upcoming(){var L=[],now=iso(),ed=new Date();ed.setDate(ed.getDate()+30);var e=ymd(ed);
 S.rec.forEach(function(r){var dt=addM(r.last||now.slice(0,7),1)+'-'+pad(Math.min(28,r.day||1));if(dt<=e)L.push({d:dt,n:r.n,a:r.a,c:accOf(r.acc).cur,t:r.t})});
